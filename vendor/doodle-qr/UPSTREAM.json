@@ -1,0 +1,37 @@
+{
+  "repository": "https://github.com/iarmankhan/doodle-qr",
+  "commit": "86665009d4947b10d3ec0890e574ac97457fb4f3",
+  "license": "MIT",
+  "patches": [
+    {
+      "file": "qr.js",
+      "why": "Encode the payload exactly. Upstream upper-cases the scheme and host of links; fits(), settled() and solve() all go through encode(), so they stay consistent."
+    },
+    {
+      "file": "qr.js",
+      "why": "Let a seeded search start from a clean solver cache, so that it is reproducible."
+    },
+    {
+      "file": "icon-page.js",
+      "why": "Allow an Icons page without a greeting: the caption is optional in Studio."
+    }
+  ],
+  "sha256": {
+    "engine/common.js": "529b9a6ff01e17dd19c317acf428e0662da5980b6012251a8725b6a6be976b41",
+    "engine/doodle-art.js": "3c0556a51f0c885a02320660d35f6785e994d39562e734396abe7437170f9694",
+    "engine/doodle-page.js": "d3af54ffb1a1987e3b826834c211027c9f5a597b90cfd20c84df90c5781f387c",
+    "engine/doodle-svg.js": "76b92c2f823b2c0015738cc5f2641a0db2df46ff4108e00758d240ea71de4009",
+    "engine/fit.js": "4fa3afad902de034303c5d8621a7b404bfa3ce9842c9af021796dfb299ad0e38",
+    "engine/icon-art.js": "cb90a7299e2225c324d619d2c61b9cdca1b5ff853246d0780b1e1cefbd636b3f",
+    "engine/icon-page.js": "4cdba949f2e39ab03b1e44307847e321be370847e00df1f9fd8a0d8b9ea3231a",
+    "engine/icon-svg.js": "322cd6702d8e0e80fefe89086a9fb992a8c0a97679e81545099c7e1e7a57b7aa",
+    "engine/ink.js": "0494b044f042ab36cb76e9ff9e0335fd5149702397f4379c20fdf9c79d256cce",
+    "engine/place.js": "b12e2002b5bdcd7724284fadb6c235c037458ed321c9d8acc237ff5d6eb2c70b",
+    "engine/qr.js": "154cfbda819cabc637df7fde722ea6f8002a678d19584b816b6a24577ce16c55",
+    "engine/shape.js": "9e5b35969f41882dde2cb12d0b918ea1a9410433d4c2db9007c1ce1fccbad4f8",
+    "engine/words.js": "da4821e0ae9b1ce620e78dbdb24ed0d643c46f038db804b6912d96df7ce1c82d",
+    "engine/search.js": "429133ac829883655b18119a1fefd10cf326d6b4f6d697b62cc8d583224a5bb1",
+    "page/film.js": "4bef2fe6820ffab5b954d31477bf52e1638882d39ed28b93af4fe5d7fb70587f",
+    "page/scan-check.js": "2dd65ed1c3a58d63dd338a85a93356d1fdfc64347b4f0698790de9e0a5465041"
+  }
+}

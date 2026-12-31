@@ -31,7 +31,9 @@
     "coverage/**",
     "next-env.d.ts",
     "components/ui/**",
-    "hooks/**"
+    "hooks/**",
+    "vendor/doodle-qr/upstream/**",
+    "vendor/doodle-qr/esm/**"
   ],
   "rules": {
     "no-array-constructor": "error",
@@ -54,5 +56,27 @@
     "typescript/no-require-imports": "error",
     "typescript/no-unnecessary-type-constraint": "error",
     "typescript/no-unsafe-function-type": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["tests/**"],
+      "rules": {
+        "typescript/no-floating-promises": [
+          "error",
+          {
+            "allowForKnownSafeCalls": [
+              {
+                "from": "package",
+                "name": ["test", "describe", "it"],
+                "package": "node:test"
+              }
+            ]
+          }
+        ],
+        "typescript/unbound-method": "off",
+        "typescript/no-base-to-string": "off",
+        "typescript/restrict-template-expressions": "off"
+      }
+    }
+  ]
 }

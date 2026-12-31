@@ -8,6 +8,10 @@
     "pnpm-lock.yaml",
     "yarn.lock",
     "bun.lock",
-    "bun.lockb"
+    "bun.lockb",
+    "vendor/doodle-qr/upstream/**",
+    "vendor/doodle-qr/esm/**",
+    "vendor/doodle-qr/UPSTREAM.json",
+    "public/styles/**"
   ]
 }
