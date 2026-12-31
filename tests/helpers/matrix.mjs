@@ -1,19 +1,18 @@
 // The compatibility matrix of one art style: every shape, three fixed seeds, real pictures.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ART_QUIET, artFrame } from '../../lib/qr-art/frame.ts';
+import { ART_QUIET, artFrame, clearance } from '../../lib/qr-art/frame.ts';
 import { scan } from '../../lib/qr-art/scan.ts';
 import { renderArt } from '../../lib/qr-art/svg.ts';
 import { PNG_SIZES } from '../../lib/qr-download.ts';
 import { compose, LINK, LOOK, settle, SHAPES, strictScan } from './art.mjs';
 import { decodeAll, rasterize } from './decode.mjs';
 
-/** Pixels with ink in the four modules around the outermost line of the code. */
-function inkInQuietZone({ svg, composition, look }) {
-  const { step, codeX, codeY, modules, quiet } = artFrame(
-    look.shape,
-    composition.geometry,
-  );
+/** Pixels with ink between the outermost line of the code and where decoration may begin. */
+export function inkInTheClear({ svg, composition, look }) {
+  const frame = artFrame(look.shape, composition.geometry);
+  const { step, codeX, codeY, modules, quiet } = frame;
+  const clear = clearance(frame, look.shape === 'square' ? 4 : look.spacing);
   const side = 1520;
   const scale = side / 760;
   const { data } = rasterize(svg, side, '#888888');
@@ -27,7 +26,7 @@ function inkInQuietZone({ svg, composition, look }) {
   for (let y = 0; y < side; y++)
     for (let x = 0; x < side; x++) {
       const away = Math.max(near(x, codeX), near(y, codeY));
-      if (away <= spill || away >= quiet - blur) continue;
+      if (away <= spill || away >= clear - blur) continue;
       if (data[(y * side + x) * 4] < 250) ink++;
     }
   return ink;
@@ -55,7 +54,7 @@ export function testTheme(theme) {
             [LINK],
             `${size} px`,
           );
-        assert.equal(inkInQuietZone(rendered), 0, 'four light modules around');
+        assert.equal(inkInTheClear(rendered), 0, 'light all around');
         const loose = renderArt(
           rendered.composition,
           { ...look, transparent: true },
@@ -79,6 +78,10 @@ export function testMatrix(style, seeds) {
           const look = { ...LOOK, shape };
           let rendered = null;
           for (const page of pages) rendered ??= settle(page, look);
+          // As in the app: when nothing passes in this shape, it searches again.
+          if (!rendered)
+            for (const page of await compose(style, seed + 1000, { caption }))
+              rendered ??= settle(page, look);
           assert.ok(rendered, 'passes the strict check');
 
           // The smallest and the largest PNG, drawn from the SVG by a renderer without a browser.
@@ -98,11 +101,7 @@ export function testMatrix(style, seeds) {
               mode: 'plain',
             }).ok,
           );
-          assert.equal(
-            inkInQuietZone(rendered),
-            0,
-            'four light modules around',
-          );
+          assert.equal(inkInTheClear(rendered), 0, 'light all around');
 
           // Transparent: the code brings its own light ground, so any wall will do.
           const loose = renderArt(
@@ -112,7 +111,7 @@ export function testMatrix(style, seeds) {
           );
           const dark = rasterize(loose.svg, 1520, '#11130f');
           assert.deepEqual(await decodeAll(dark.png), [LINK], 'on black');
-          assert.equal(inkInQuietZone(loose), 0);
+          assert.equal(inkInTheClear(loose), 0);
 
           // Other colors: the same drawing, still readable.
           const blue = renderArt(

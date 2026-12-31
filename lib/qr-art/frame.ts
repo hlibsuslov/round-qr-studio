@@ -2,8 +2,14 @@ import type { ShapeType } from '../qr-shape.ts';
 import type { ArtGeometry } from './types.ts';
 import { penOf } from '../../vendor/doodle-qr/render.js';
 
-/** Light modules kept on every side, measured from the outermost ink. */
+/** Paper kept on every side, in modules, measured from the outermost ink. */
 export const ART_QUIET = 4;
+
+/** Light modules between the code and the decoration, unless the person asks for more or less. */
+export const ART_SPACING = 1;
+export const MAX_SPACING = ART_QUIET;
+/** Even a pattern set to touch the code leaves this much: its lines are freehand. */
+const LEAST = 0.5;
 
 /**
  * The scannable square of an art code, margin included, in the 760 x 760 picture.
@@ -14,6 +20,10 @@ export const ART_LAYOUTS = {
   square: { x: 44, y: 44, size: 672 },
   hexagon: { x: 142, y: 142, size: 476 },
   triangle: { x: 210, y: 386, size: 340 },
+  heart: { x: 172, y: 105, size: 416 },
+  flower: { x: 130, y: 130, size: 500 },
+  shield: { x: 140, y: 102, size: 480 },
+  bubble: { x: 90, y: 41, size: 580 },
 } satisfies Record<ShapeType, { x: number; y: number; size: number }>;
 
 export interface ArtFrame {
@@ -41,6 +51,10 @@ export function overshoot({ size, strokes }: ArtGeometry) {
   }
   return out;
 }
+
+/** How far from the matrix decoration has to stay. */
+export const clearance = ({ quiet }: ArtFrame, spacing: number) =>
+  quiet - ART_QUIET + Math.max(LEAST, spacing);
 
 export function artFrame(shape: ShapeType, geometry: ArtGeometry): ArtFrame {
   const { x, y, size } = ART_LAYOUTS[shape];

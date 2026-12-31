@@ -13,7 +13,7 @@ import {
   type ContentType,
   type Fields,
 } from '@/lib/qr-content';
-import { INITIAL_DESIGN, type Design } from '@/lib/studio/presets';
+import { INITIAL_DESIGN, spacingOf, type Design } from '@/lib/studio/presets';
 import { StudioSession } from '@/lib/studio/session';
 import { useCenterIcon } from './use-center-icon';
 
@@ -57,7 +57,7 @@ export function useStudio() {
       style: current,
       caption,
       theme,
-      look: { ...rest, iconData },
+      look: { ...rest, spacing: spacingOf(design), iconData },
       waiting: pending || !!iconError,
     });
   }, [session, payload, caption, design, iconData, pending, iconError]);

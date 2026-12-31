@@ -325,3 +325,68 @@ test('a disposed session forgets everything', async () => {
   assert.equal(now().result, null);
   assert.equal(session.back(), null);
 });
+
+test('Shuffle uses what the last search found and looks ahead when that runs out', async () => {
+  const { session, input, searches, now, find, phase, until } = setup();
+  const pages = (name) =>
+    [1, 2, 3].map((n) => ({ ...input, id: `${name}${n}`, modules: 33 }));
+  const next = async () => {
+    const { result } = now();
+    session.shuffle();
+    await until(() => now().phase === 'ready' && now().result !== result);
+    return now().result.composition.id;
+  };
+  session.update(input);
+  await find(1, pages('a'));
+  await phase('ready');
+  assert.equal(await next(), 'a2');
+  assert.equal(searches.length, 1, 'no search was needed');
+  assert.equal(await next(), 'a3');
+  assert.equal(searches.length, 2, 'the next one is prepared');
+  assert.ok(now().exportable, 'while the picture on show stays usable');
+
+  // Asked before it is ready: wait for the same search instead of starting over.
+  session.shuffle();
+  await phase('searching');
+  searches[1].finish(pages('b'));
+  await phase('ready');
+  assert.equal(now().result.composition.id, 'b1');
+  assert.equal(searches.length, 2);
+
+  // Other content: nothing of the old may turn up again.
+  await next();
+  await next();
+  assert.equal(searches.length, 3);
+  session.update({ ...input, payload: 'B' });
+  assert.ok(searches[2].signal.aborted);
+  searches[2].finish(pages('c'));
+  await find(4);
+  await phase('ready');
+  assert.equal(now().result.composition.payload, 'B');
+});
+
+test('spares are for the same input only, and Stop ends the search ahead', async () => {
+  const { session, input, searches, now, find, phase, until } = setup();
+  const pages = [1, 2].map((n) => ({ ...input, id: `a${n}`, modules: 33 }));
+  session.update(input);
+  await find(1, pages);
+  await phase('ready');
+  session.update({ ...input, theme: 'crypto' });
+  await find(2);
+  await phase('ready');
+  assert.equal(now().result.composition.theme, 'crypto');
+
+  session.update(input);
+  await find(3, pages);
+  await phase('ready');
+  session.shuffle();
+  await until(() => now().result.composition.id === 'a2');
+  await phase('ready');
+  assert.equal(searches.length, 4);
+  session.shuffle();
+  await phase('searching');
+  session.cancel();
+  assert.ok(searches[3].signal.aborted);
+  await phase('ready');
+  assert.equal(now().result.composition.id, 'a2', 'the last one is back');
+});

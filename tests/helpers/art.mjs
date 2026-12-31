@@ -6,12 +6,22 @@ import { renderArt } from '../../lib/qr-art/svg.ts';
 import { rasterize } from './decode.mjs';
 
 export const LINK = 'https://example.com/AbC?x=Y#Top';
-export const SHAPES = ['circle', 'square', 'hexagon', 'triangle'];
+export const SHAPES = [
+  'circle',
+  'square',
+  'hexagon',
+  'triangle',
+  'heart',
+  'flower',
+  'shield',
+  'bubble',
+];
 export const LOOK = {
   shape: 'square',
   ink: '#11130f',
   paper: '#ffffff',
   transparent: false,
+  spacing: 1,
   accent: 'auto',
   dotStyle: 'dots',
   eyeStyle: 'square',
