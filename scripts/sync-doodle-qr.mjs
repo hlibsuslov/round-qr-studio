@@ -140,6 +140,12 @@ export const PATCHES = [
       '  for (let t = 0; t < looks && pool.length; t++) {\n    const { id, name, look, taste } = r.pick(pool);',
   },
   {
+    file: 'shape.js',
+    why: 'Themes: never mirror a drawing that means something else in a mirror, such as a letter or a rising line.',
+    find: 'const flip = k % 2;',
+    replace: 'const flip = look.fixed ? 0 : k % 2;',
+  },
+  {
     file: 'doodle-page.js',
     why: 'Themes: let Studio prepare a library.',
     find: 'module.exports = { begin, improve, finish };',

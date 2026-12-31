@@ -254,11 +254,12 @@ test('an unreadable result is never offered, and the mode never changes by itsel
     passes: () => false,
   });
   session.update({ ...input, look: { ...LOOK, shape: 'triangle' } });
-  for (const n of [1, 2, 3]) {
+  for (const n of [1, 2, 3, 4, 5]) {
     await until(() => searches.length === n);
     searches[n - 1].finish();
   }
   await phase('problem');
+  assert.equal(searches.length, 5);
   assert.equal(now().problem.code, 'no-scan');
   assert.deepEqual(now().problem.remedies, ['retry', 'square', 'classic']);
   assert.ok(!now().exportable);

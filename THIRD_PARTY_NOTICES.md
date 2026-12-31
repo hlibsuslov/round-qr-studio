@@ -15,12 +15,13 @@ Copied byte for byte to `vendor/doodle-qr/upstream`, with hashes in `vendor/dood
 
 Adaptations:
 
-- `vendor/doodle-qr/esm` is generated from the engine files. CommonJS becomes ES modules, and three patches apply: links are encoded exactly as typed instead of with an upper-case scheme and host; a seeded search can start from a clean cache; an Icons page may have no caption.
+- `vendor/doodle-qr/esm` is generated from the engine files. CommonJS becomes ES modules, and the patches listed in `UPSTREAM.json` apply: links are encoded exactly as typed instead of with an upper-case scheme and host; a seeded search can start from a clean cache; an Icons page may have no caption; a Doodle page may use another set of drawings.
 - `lib/qr-art/search.ts` follows `search.js`, with a seeded random source and a budget in steps for tests.
 - `lib/qr-art/scan.ts` follows `scan-check.js`, rewritten for plain pixels.
 - `lib/qr-art/film.ts` follows `film.js`, extended with silhouettes and decoration.
 - `lib/qr-art/decor.ts` places drawings from `doodle-art.js` and `icon-art.js` around the code.
 - `lib/qr-art/cyrillic.ts` adds Cyrillic letters in the notation of `ink.js`. The letters were drawn for Studio.
+- `lib/qr-art/themes` holds drawings made for Studio in the notation of `ink.js`. Each theme also uses some drawings of `doodle-art.js`, listed as `borrowed`.
 - `public/styles/doodle.svg` and `public/styles/icons.svg` are results of the engine.
 
 Not used: the page, name, logo, analytics, sharing and deployment files of Doodle QR, and the Andika typeface (SIL OFL 1.1) that its page embeds.

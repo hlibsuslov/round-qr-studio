@@ -60,6 +60,10 @@
       "why": "Themes: a small library can run out of drawings that are still allowed."
     },
     {
+      "file": "shape.js",
+      "why": "Themes: never mirror a drawing that means something else in a mirror, such as a letter or a rising line."
+    },
+    {
       "file": "doodle-page.js",
       "why": "Themes: let Studio prepare a library."
     }

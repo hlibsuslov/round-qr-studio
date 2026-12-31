@@ -37,12 +37,12 @@ if (classic) save('classic', readFileSync(classic, 'utf8'), [44, 672]);
 const EMBLEMS = {
   original: 'cat',
   crypto: 'coin',
-  web3: 'chain',
-  school: 'backpack',
+  web3: 'cube',
+  school: 'graduationCap',
   work: 'laptop',
   business: 'briefcase',
-  cafe: 'mug',
-  travel: 'suitcase',
+  cafe: 'teacup',
+  travel: 'palmTree',
 };
 for (const [theme, name] of Object.entries(EMBLEMS)) {
   const strokes = parse(doodleSet(theme).doodles[name].looks[0].ink);

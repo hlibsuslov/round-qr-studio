@@ -14,6 +14,7 @@
 
 - Encodes links, text, email, phone, SMS, Wi-Fi, contacts and calendar events.
 - Every style works in every shape, and switching keeps what you typed.
+- Doodle has eight themes, from Crypto and School to Travel.
 - Doodle and Icons can carry a caption. Shuffle makes a new drawing, Back returns the one before, Replay shows it being drawn.
 - Downloads PNG and SVG, and MP4 for Doodle and Icons.
 
@@ -50,6 +51,7 @@ npm run dev
 ## Documents
 
 - [How it works](docs/how-it-works.md): styles, shapes, the scan check, video and code structure
+- [Doodle themes](docs/doodle-themes.md): how the drawings are made and tested
 - [Development](docs/development.md): commands, tests, updating the drawing engine
 - [Contributing](CONTRIBUTING.md) and [security](SECURITY.md)
 

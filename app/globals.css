@@ -883,4 +883,7 @@ label.setting-row {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .choices-spread .choice.content-choice {
+    margin-inline: 0;
+  }
 }

@@ -49,6 +49,7 @@ npm run test:browser -- http://localhost:4200 control  # one or more by name
 | ------------------------------- | ------------------------------------------------------------------- |
 | `control`, `control-no-video`   | One link through all styles, with and without video support         |
 | `content`, `matrix`, `capacity` | Every content type, every style in every shape, content too long    |
+| `themes`                        | A drawing and a file from every Doodle theme, and the way back      |
 | `races`                         | Typing, stopping and saving in the middle of a search               |
 | `film`, `film-recorder`, `calm` | Replay, both ways to make a video, reduced motion                   |
 | `resources`, `no-workers`       | Workers and object URLs are released; the app works without workers |
@@ -59,11 +60,12 @@ Files and screenshots go to a new temporary folder, or to `BROWSER_OUT`.
 
 ## Updating the drawing engine
 
-`vendor/doodle-qr/upstream` holds the original files byte for byte, and `UPSTREAM.json` their commit and hashes. `esm/` is generated from them: CommonJS becomes ES modules, and three patches apply.
+`vendor/doodle-qr/upstream` holds the original files byte for byte, and `UPSTREAM.json` their commit and hashes. `esm/` is generated from them: CommonJS becomes ES modules, and the patches in `scripts/sync-doodle-qr.mjs` apply.
 
 - Links are encoded exactly as typed. Upstream upper-cases the scheme and host.
 - A seeded search can start from a clean cache, so that it is repeatable.
 - An Icons page may have no caption.
+- A Doodle page may use another set of drawings. Without one the result is identical to upstream, which `npm test` checks.
 
 To take a newer version:
 

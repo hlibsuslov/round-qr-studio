@@ -69,6 +69,17 @@ async function openStudio(browser, options = {}, prepare = async () => {}) {
       page.locator('.content-choice', { hasText: name }).first().click(),
     field: (name, value) => page.locator(`[name="${name}"]`).fill(value),
     verified: () => page.getByText('Scan verified').waitFor(SLOW),
+    /** Verified, or honestly refused in the new look: then nothing can be saved, and a click finds
+     * another drawing. Returns whether the drawing was kept. */
+    async verifiedOrRedrawn() {
+      const refused = page.getByText('does not pass the scan check');
+      await page.getByText('Scan verified').or(refused).first().waitFor(SLOW);
+      if (!(await refused.isVisible())) return true;
+      assert.ok(await studio.download.isDisabled(), 'a refused drawing stays');
+      await button('Try again').click();
+      await studio.verified();
+      return false;
+    },
     status: () => page.locator('.preview-status').innerText(),
     /** Does something and waits for the verified picture that comes of it. */
     async change(action) {
@@ -147,11 +158,15 @@ async function control(browser, name, prepare) {
     'Back is exact',
   );
 
-  const recoloured = await studio.change(() => setInk(studio, '#153e75'));
+  await setInk(studio, '#153e75');
+  await page.waitForTimeout(100);
+  const kept = await studio.verifiedOrRedrawn();
+  const recoloured = await studio.picture();
+  assert.ok(recoloured.includes('#153e75'));
   assert.equal(
-    drawing(recoloured),
-    drawing(pictures[1]),
-    'a color keeps the drawing',
+    drawing(recoloured) === drawing(pictures[1]),
+    kept,
+    'a color keeps the drawing as long as it scans',
   );
 
   const png = await studio.save('PNG', name);
@@ -309,7 +324,7 @@ const SCENARIOS = {
       for (const shape of ['Square', 'Circle', 'Hexagon', 'Triangle']) {
         await studio.shape(shape);
         await studio.page.waitForTimeout(100);
-        await studio.verified();
+        await studio.verifiedOrRedrawn();
         for (const format of ['PNG', 'SVG'])
           assert.deepEqual(
             await decodeSaved(await studio.save(format, 'matrix')),
@@ -318,6 +333,36 @@ const SCENARIOS = {
           );
       }
     }
+    assert.deepEqual(studio.errors, []);
+  },
+
+  /** Every theme draws something new that decodes, and Back returns the drawing with its theme. */
+  async themes(browser) {
+    const studio = await openStudio(browser);
+    const { page } = studio;
+    const theme = (name) =>
+      page.locator('.theme-choices').getByRole('button', { name, exact: true });
+    await studio.link.fill(LINK);
+    await studio.shape('Circle');
+    await studio.style('Doodle');
+    await studio.verified();
+    const seen = [];
+    const names = await page.locator('.theme-choices button').allInnerTexts();
+    assert.equal(names.length, 8);
+    for (const [i, name] of names.entries()) {
+      if (i) await studio.change(() => theme(name).click());
+      assert.equal(await theme(name).getAttribute('aria-pressed'), 'true');
+      const saved = await studio.save(i % 2 ? 'SVG' : 'PNG', `theme-${i}`);
+      assert.deepEqual(await decodeSaved(saved), [LINK], name);
+      seen.push(digest(await studio.picture()));
+    }
+    assert.equal(new Set(seen).size, names.length);
+    const back = await studio.change(() => studio.button('Back').click());
+    assert.equal(digest(back), seen.at(-2));
+    assert.equal(
+      await theme(names.at(-2)).getAttribute('aria-pressed'),
+      'true',
+    );
     assert.deepEqual(studio.errors, []);
   },
 

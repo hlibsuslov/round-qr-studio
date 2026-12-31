@@ -33,10 +33,47 @@ function inkInQuietZone({ svg, composition, look }) {
   return ink;
 }
 
-export function testMatrix(style, seeds, theme = 'original') {
+/**
+ * A theme in every shape. A page that fails the strict check is replaced by the next one, as in the
+ * app, and what passes has to read in another decoder too.
+ */
+export function testTheme(theme) {
+  test(`doodle, ${theme}: every shape finds a page that scans`, async (t) => {
+    const pages = [];
+    for (const shape of SHAPES)
+      await t.test(shape, async () => {
+        const look = { ...LOOK, shape };
+        let rendered = null;
+        for (let i = 0; i < 5 && !rendered; i++) {
+          pages[i] ??= (await compose('doodle', 1 + i, { theme }))[0];
+          rendered = settle(pages[i], look);
+        }
+        assert.ok(rendered, 'one of five pages passes the strict check');
+        for (const size of [PNG_SIZES[0], PNG_SIZES[PNG_SIZES.length - 1]])
+          assert.deepEqual(
+            await decodeAll(rasterize(rendered.svg, size, '#ffffff').png),
+            [LINK],
+            `${size} px`,
+          );
+        assert.equal(inkInQuietZone(rendered), 0, 'four light modules around');
+        const loose = renderArt(
+          rendered.composition,
+          { ...look, transparent: true },
+          rendered.decor,
+        );
+        assert.deepEqual(
+          await decodeAll(rasterize(loose.svg, 1520, '#11130f').png),
+          [LINK],
+          'transparent, on black',
+        );
+      });
+  });
+}
+
+export function testMatrix(style, seeds) {
   for (const [seed, caption] of seeds)
-    test(`${style}, ${theme}, seed ${seed}, caption "${caption}": all shapes scan`, async (t) => {
-      const pages = await compose(style, seed, { caption, theme });
+    test(`${style}, seed ${seed}, caption "${caption}": all shapes scan`, async (t) => {
+      const pages = await compose(style, seed, { caption });
       for (const shape of SHAPES)
         await t.test(shape, async () => {
           const look = { ...LOOK, shape };

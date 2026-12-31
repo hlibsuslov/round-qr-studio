@@ -279,7 +279,7 @@ function anyPose(look, r) {
   const [lo, hi] = look.size;
   const poses = (look.poses ??= new Array(3 * STRETCH.length * 2 * turns.length));
   const k = Math.floor(r.next() * poses.length);
-  const flip = k % 2;
+  const flip = look.fixed ? 0 : k % 2;
   const step = (k >> 1) % 3;
   const rest = Math.floor(k / 6);
   return (poses[k] ??= pose(

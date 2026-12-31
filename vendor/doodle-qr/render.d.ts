@@ -43,6 +43,8 @@ export interface DoodleLook {
   /** Mark, region, and for marks that point somewhere: their focus and a hole around it. */
   soft?: [mark: Mark, region: string, focus?: string, hole?: number][];
   size: [number, number];
+  /** Never mirrored, because it would mean something else: a letter, a check mark, a rising line. */
+  fixed?: boolean;
   /** Works in any direction, like an arrow. */
   turns?: boolean;
 }

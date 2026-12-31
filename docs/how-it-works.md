@@ -31,6 +31,10 @@ Where line and code still disagree, the engine bends the line, leaves a small ga
 
 This is why a drawing takes a few seconds, and why long content does not fit: it leaves no padding. The app then says so, keeps what you typed and offers Classic.
 
+## Themes
+
+Doodle has eight sets of drawings. _Original_ is the one of the engine; the others were drawn for Studio and use some original drawings that suit their subject. A theme changes only which drawings the search may use: room, error correction and the scan check stay the same. A new theme is a new search, and Back returns the drawing with the theme it had. [How themes are made](doodle-themes.md).
+
 ## Shapes and the light margin
 
 A code is never cut or bent to a shape. It stays a square inside the silhouette, and decoration that carries no data fills the rest.
@@ -56,7 +60,7 @@ After every change the finished picture, with its shape, colors and decoration, 
 | Must be read | At one of several sizes           | Five times: sharp, half size, small, blurred, and tilted with low contrast |
 | If it fails  | Can be saved, marked not verified | Not offered                                                                |
 
-When a new drawing fails, the app thins out the decoration, then removes it, then searches again. After three searches it suggests Square or Classic. When a drawing fails after a change of color or shape, the app does not replace it by itself; it asks you to Shuffle, change the colors or use Square.
+When a new drawing fails, the app thins out the decoration, then removes it, then searches again. After five drawings that do not scan it suggests Square or Classic. In a triangle up to a third of the drawings fail, in the other shapes a few in a hundred. When a drawing fails after a change of color or shape, the app does not replace it by itself; it asks you to Shuffle, change the colors or use Square.
 
 The check is one decoder looking at pixels. Your printer, paper, lamination, light and phone are not part of it.
 

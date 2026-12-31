@@ -36,6 +36,7 @@ interface Item {
   readonly low: number;
   readonly high: number;
   readonly tilt: number;
+  readonly fixed?: boolean;
 }
 
 const fromLooks = (
@@ -52,6 +53,7 @@ const fromLooks = (
               low: look.size[0],
               high: look.size[1] * 1.25,
               tilt: 0.18,
+              fixed: look.fixed,
             },
           ]
         : [],
@@ -220,7 +222,7 @@ export function decorate(
       if (!isFree(cx, cy)) continue;
       const scale = r.between(item.low, item.high);
       const angle = r.between(-item.tilt, item.tilt);
-      const flip = r.next() < 0.5 ? -1 : 1;
+      const flip = r.next() < 0.5 && !item.fixed ? -1 : 1;
       const cos = Math.cos(angle) * scale;
       const sin = Math.sin(angle) * scale;
       const all = item.strokes.flatMap((stroke) => stroke.pts);

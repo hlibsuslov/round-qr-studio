@@ -67,7 +67,8 @@ const TIMING = {
   /** All rounds of one search together. */
   patience: 40_000,
 };
-const ROUNDS = 3; // searches before giving up on a page that scans
+const ROUNDS = 3; // searches before giving up on a page that fits
+const SCAN_ROUNDS = 5; // the same when pages fit but fail the scan check: in a triangle up to a third do
 const KEPT = 8; // compositions to go back through, per style
 
 const EMPTY: Snapshot = {
@@ -333,7 +334,7 @@ export class StudioSession {
     let input = this.input;
     if (!input) return;
     let found = 0;
-    for (let round = 0; round < ROUNDS; round++) {
+    for (let round = 0; round < (found ? SCAN_ROUNDS : ROUNDS); round++) {
       const candidates = await adapter.compose(
         {
           style: input.style,
