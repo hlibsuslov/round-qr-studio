@@ -24,7 +24,7 @@ CI runs the steps of `npm run check` and `npm audit --audit-level=high` for ever
 
 ## Tests
 
-`npm test` takes under a minute. It searches for drawings from fixed seeds with a fixed number of steps, so every machine gets the same ones. Doodle and Icons are rendered in all four shapes and decoded with ZXing-C++, which the app does not use.
+`npm test` takes about two minutes on four cores. It searches for drawings from fixed seeds with a fixed number of steps, so every machine gets the same ones. Doodle and Icons are rendered in all eight shapes and decoded with ZXing-C++, which the app does not use.
 
 Classic needs a browser to draw. Its finished pictures are tested only in the browser scenarios.
 
@@ -50,6 +50,7 @@ npm run test:browser -- http://localhost:4200 control  # one or more by name
 | `control`, `control-no-video`   | One link through all styles, with and without video support         |
 | `content`, `matrix`, `capacity` | Every content type, every style in every shape, content too long    |
 | `themes`                        | A drawing and a file from every Doodle theme, and the way back      |
+| `spacing`                       | The pattern moves, the code stays, and the files decode             |
 | `races`                         | Typing, stopping and saving in the middle of a search               |
 | `film`, `film-recorder`, `calm` | Replay, both ways to make a video, reduced motion                   |
 | `resources`, `no-workers`       | Workers and object URLs are released; the app works without workers |
@@ -66,6 +67,7 @@ Files and screenshots go to a new temporary folder, or to `BROWSER_OUT`.
 - A seeded search can start from a clean cache, so that it is repeatable.
 - An Icons page may have no caption.
 - A Doodle page may use another set of drawings. Without one the result is identical to upstream, which `npm test` checks.
+- The search is faster: it tests 32 places at once, and remembers its preparations for both sizes. These patches change no result.
 
 To take a newer version:
 

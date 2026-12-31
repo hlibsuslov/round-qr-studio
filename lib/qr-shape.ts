@@ -1,4 +1,14 @@
-export type ShapeType = 'circle' | 'square' | 'hexagon' | 'triangle';
+import { insideOutline, isOutline, outlinePath } from './qr-silhouette.ts';
+
+export type ShapeType =
+  | 'circle'
+  | 'square'
+  | 'hexagon'
+  | 'triangle'
+  | 'heart'
+  | 'flower'
+  | 'shield'
+  | 'bubble';
 export type DotStyle =
   | 'square'
   | 'dots'
@@ -9,9 +19,11 @@ export type DotStyle =
 
 export const SHAPE_SIZE = 760;
 export const QUIET_MODULES = 4;
-// Keep the QR size fixed while bringing the decorative silhouette closer.
-// This is a compact artistic border; the encoded matrix is never covered.
-export const DECORATION_GAP_MODULES = 0;
+/**
+ * Light modules between the code and the pattern around it. The size of the code never changes:
+ * the pattern comes closer or steps back, and the encoded matrix is never covered.
+ */
+export const CLASSIC_SPACING = 0;
 
 type QrMatrix = { isDark: (row: number, column: number) => boolean };
 
@@ -34,9 +46,27 @@ export const SHAPE_LAYOUTS = {
   square: { x: 36, y: 36, size: 688 },
   hexagon: { x: 148, y: 148, size: 464 },
   triangle: { x: 220, y: 365, size: 320 },
+  heart: { x: 172, y: 105, size: 416 },
+  flower: { x: 130, y: 130, size: 500 },
+  shield: { x: 140, y: 102, size: 480 },
+  bubble: { x: 90, y: 41, size: 580 },
 } satisfies Record<ShapeType, { x: number; y: number; size: number }>;
 
+/** The outline of the paper as one path, for the buttons that offer the shapes. */
+export function shapePath(shape: ShapeType) {
+  if (isOutline(shape)) return outlinePath(shape);
+  return {
+    circle: 'M380 20a360 360 0 0 1 0 720a360 360 0 0 1 0-720Z',
+    square:
+      'M78 20H682a58 58 0 0 1 58 58V682a58 58 0 0 1-58 58H78a58 58 0 0 1-58-58V78a58 58 0 0 1 58-58Z',
+    hexagon: 'M200 20H560L740 380L560 740H200L20 380Z',
+    triangle: 'M380 20L740 740H20Z',
+  }[shape];
+}
+
 export function shapeBackground(shape: ShapeType, color: string) {
+  if (isOutline(shape))
+    return `<path d="${outlinePath(shape)}" fill="${color}"/>`;
   const geometry = {
     circle: '<circle cx="380" cy="380" r="360"',
     square: '<rect x="20" y="20" width="720" height="720" rx="58"',
@@ -48,6 +78,7 @@ export function shapeBackground(shape: ShapeType, color: string) {
 
 function insideShape(shape: ShapeType, x: number, y: number) {
   const inset = 12;
+  if (isOutline(shape)) return insideOutline(shape, x, y, inset);
   if (shape === 'circle') return Math.hypot(x - 380, y - 380) <= 360 - inset;
   if (shape === 'hexagon')
     return (
@@ -108,7 +139,8 @@ function shapePattern(
   count: number,
   style: DotStyle,
   color: string,
-  matrix?: QrMatrix,
+  matrix: QrMatrix | undefined,
+  spacing: number,
 ) {
   const empty = { decoration: '', mask: '', joins: '' };
   if (shape === 'square') return empty;
@@ -120,7 +152,7 @@ function shapePattern(
   const maxColumn = Math.ceil((SHAPE_SIZE - layout.x) / step);
   const maxRow = Math.ceil((SHAPE_SIZE - layout.y) / step);
   const total = count + QUIET_MODULES * 2;
-  const inset = QUIET_MODULES - DECORATION_GAP_MODULES;
+  const inset = QUIET_MODULES - spacing;
   for (let row = minRow; row < maxRow; row++) {
     for (let column = minColumn; column < maxColumn; column++) {
       if (
@@ -221,10 +253,11 @@ export function composeQrSvg(
   count: number,
   core = '',
   matrix?: QrMatrix,
+  spacing = CLASSIC_SPACING,
 ) {
   const { x, y, size } = SHAPE_LAYOUTS[shape];
   const pattern = core
-    ? shapePattern(shape, count, style, color, matrix)
+    ? shapePattern(shape, count, style, color, matrix, spacing)
     : null;
   const qr = core
     ? `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 640 640">${core}</svg>`

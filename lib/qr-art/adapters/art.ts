@@ -11,7 +11,7 @@ import {
 } from '../types.ts';
 
 /** How long to look for a page. Icons are laid out in one go and need less. */
-const SEARCH_MS = { doodle: 4000, icons: 2200 } satisfies Record<
+const SEARCH_MS = { doodle: 2400, icons: 800 } satisfies Record<
   ArtStyle,
   number
 >;

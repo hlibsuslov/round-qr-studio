@@ -12,7 +12,8 @@ test('boundary joins replace only dark edge cells, away from finder separators',
     matrix.addData(payload, 'Byte');
     matrix.make();
     const count = matrix.getModuleCount();
-    for (const shape of ['circle', 'hexagon', 'triangle']) {
+    for (const shape of Object.keys(SHAPE_LAYOUTS)) {
+      if (shape === 'square') continue;
       for (const style of [
         'square',
         'dots',
@@ -90,5 +91,31 @@ test('plain square and empty previews do not receive boundary masks', () => {
   for (const svg of [square, empty]) {
     assert.ok(!svg.includes('<mask'));
     assert.ok(!svg.includes('data-boundary-joins'));
+  }
+});
+
+test('spacing moves the pattern away from the code and leaves the code alone', () => {
+  const matrix = qrcode(0, 'H');
+  matrix.addData('https://example.com', 'Byte');
+  matrix.make();
+  const count = matrix.getModuleCount();
+  for (const shape of Object.keys(SHAPE_LAYOUTS)) {
+    const draw = (...spacing) =>
+      composeQrSvg(
+        shape,
+        '#ffffff',
+        '#11130f',
+        'square',
+        count,
+        '<svg/>',
+        matrix,
+        ...spacing,
+      );
+    assert.equal(draw(), draw(0), 'the pattern touches the code by default');
+    const drawn = [0, 1, 2, 4].map((spacing) => draw(spacing).length);
+    if (shape === 'square') assert.equal(new Set(drawn).size, 1);
+    else
+      for (let i = 1; i < drawn.length; i++)
+        assert.ok(drawn[i] < drawn[i - 1], `${shape}: less pattern is left`);
   }
 });

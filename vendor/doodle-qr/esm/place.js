@@ -69,6 +69,7 @@ function makePage(n, known, corner) {
 
   /** Marks the ink and insides of drawings as taken and returns the box around them. */
   const take = (list) => {
+    ways = null;
     let i0 = side;
     let j0 = side;
     let i1 = 0;
@@ -90,6 +91,19 @@ function makePage(n, known, corner) {
     for (let k = 0; k < room.length; k++) room[k] = wall[k] ? 0 : 99;
     take(drawings);
     sweep(0, 0, side - 1, side - 1);
+  };
+  let ways = null; // built when first needed
+  /** For every point, whether a line would be too close there, 2 further right, 4 ... 62: one bit each. */
+  const waysFor = (gap) => {
+    if (ways?.gap === gap) return ways.map;
+    const map = new Int32Array(side * side).fill(-1);
+    for (let j = 1; j < side - 1; j++)
+      for (let i = side - 2; i > 0; i--) {
+        const k = j * side + i;
+        map[k] = (i + 2 < side - 1 ? map[k + 2] << 1 : -2) | (room[k] < gap ? 1 : 0);
+      }
+    ways = { gap, map };
+    return map;
   };
   const FAR = 5 * Q; // blank spots are never wider than this
   layOut();
@@ -116,6 +130,7 @@ function makePage(n, known, corner) {
       drawings = drawings.filter((o) => !gone.includes(o));
       layOut();
     },
+    waysFor,
     /** Whether a module could still turn out dark, as far as is known. */
     mayBeDark: (x, y) => ours(x, y) && light[y * n + x] < 1,
     roomAt: (x, y) => room[Math.round(y * Q) * side + Math.round(x * Q)] ?? 0,
@@ -277,6 +292,7 @@ function reletter(page, old, r) {
  */
 function fillSpot(page, pool, [hx, hy], r, { looks, veto, gap = 0.9, reward = 0.13, floor = 0 }) {
   let best = null;
+  const ways = page.waysFor(gap);
   const HX = Math.round(hx * Q);
   const HY = Math.round(hy * Q);
   for (let t = 0; t < looks && pool.length; t++) {
@@ -285,13 +301,26 @@ function fillSpot(page, pool, [hx, hy], r, { looks, veto, gap = 0.9, reward = 0.
     const w = Math.ceil(s.b.w * Q);
     const h = Math.ceil(s.b.h * Q);
     const worth = taste + r.next() * 1.2 + reward * s.mass;
+    if (s.wide !== page.side) {
+      s.wide = page.side;
+      s.spots = new Int32Array(s.probe.length / 2);
+      for (let k = 0; k < s.spots.length; k++) s.spots[k] = s.probe[k * 2 + 1] * page.side + s.probe[k * 2];
+    }
+    const { spots } = s;
     for (let Y = Math.max(1, HY - h); Y <= Math.min(page.side - 2 - h, HY); Y++)
-      for (let X = Math.max(1, HX - w) + ((Y + t) & 1); X <= Math.min(page.side - 2 - w, HX); X += 2) {
-        if (!page.free(s, X, Y, gap)) continue;
-        const value = worth - page.cost(s, X, Y);
-        if (value <= floor || (best && value <= best.value)) continue;
-        const found = { kind: 'art', value, id, name, s, X, Y };
-        if (!veto?.(found)) best = found;
+      for (let from = Math.max(1, HX - w) + ((Y + t) & 1), end = Math.min(page.side - 2 - w, HX); from <= end; from += 64) {
+        const here = Y * page.side + from;
+        const count = Math.min(32, ((end - from) >> 1) + 1);
+        const all = count === 32 ? -1 : (1 << count) - 1;
+        let taken = ~all;
+        for (let k = 0; k < spots.length && taken !== -1; k++) taken |= ways[here + spots[k]];
+        for (let open = ~taken; open; open &= open - 1) {
+          const X = from + 2 * (31 - Math.clz32(open & -open));
+          const value = worth - page.cost(s, X, Y);
+          if (value <= floor || (best && value <= best.value)) continue;
+          const found = { kind: 'art', value, id, name, s, X, Y };
+          if (!veto?.(found)) best = found;
+        }
       }
   }
   return best;

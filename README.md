@@ -4,7 +4,7 @@
     <img src="public/logo.svg" width="64" height="64" alt="">
   </picture>
   <h1>Round QR Studio</h1>
-  <p>Makes QR codes in the shape of a circle, square, hexagon or triangle, drawn as dots, doodles or icons.</p>
+  <p>Makes QR codes in the shape of a circle, heart, flower and five more, drawn as dots, doodles or icons.</p>
   <p><a href="https://round-qr-studio-hlib.vercel.app"><strong>Open the app</strong></a></p>
   <p>
     <img src="docs/images/desktop.png" width="76%" alt="The editor in a wide window">
@@ -13,7 +13,8 @@
 </div>
 
 - Encodes links, text, email, phone, SMS, Wi-Fi, contacts and calendar events.
-- Every style works in every shape, and switching keeps what you typed.
+- Every style works in all eight shapes, and switching keeps what you typed.
+- Spacing brings the pattern around the code closer or moves it away.
 - Doodle has eight themes, from Crypto and School to Travel.
 - Doodle and Icons can carry a caption. Shuffle makes a new drawing, Back returns the one before, Replay shows it being drawn.
 - Downloads PNG and SVG, and MP4 for Doodle and Icons.
@@ -30,7 +31,7 @@ In Doodle and Icons the drawing [is the code](docs/how-it-works.md#the-drawing-i
 
 ## Before you print
 
-"Scan verified" means that the app read the finished picture back and got your exact content. It says nothing about your printer, paper, light or phone, so **test a print first**. Print Doodle and Icons larger than a plain code: their lines are thinner. Classic keeps the full light margin of the QR standard only in Square; in the other shapes its pattern [touches the code](docs/how-it-works.md#shapes-and-the-light-margin).
+"Scan verified" means that the app read the finished picture back and got your exact content. It says nothing about your printer, paper, light or phone, so **test a print first**. Print Doodle and Icons larger than a plain code: their lines are thinner. The full light margin of the QR standard is there in Square and with Spacing at its widest; otherwise the pattern [stands closer to the code](docs/how-it-works.md#shapes-and-the-light-margin).
 
 ## Privacy
 

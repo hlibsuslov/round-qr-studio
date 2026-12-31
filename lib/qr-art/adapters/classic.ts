@@ -95,6 +95,7 @@ export const classicAdapter: StyleAdapter = {
       modules,
       await coreSvg(payload, look, modules),
       matrix,
+      look.spacing,
     );
     return {
       composition,

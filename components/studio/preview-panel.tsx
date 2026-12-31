@@ -65,6 +65,9 @@ export function PreviewPanel({ studio }: { studio: Studio }) {
     design.ink,
     design.dotStyle,
     21,
+    '',
+    undefined,
+    design.spacing ?? undefined,
   );
   const svg = content.error || !result ? blank : result.svg;
   const src = useMemo(

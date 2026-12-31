@@ -249,6 +249,7 @@ body {
 }
 .choice,
 .style-choice,
+.shape-choice,
 .icon-button,
 .text-button {
   color: var(--muted-foreground);
@@ -256,6 +257,7 @@ body {
 }
 .choice:hover,
 .style-choice:hover,
+.shape-choice:hover,
 .icon-button:hover:not(:disabled),
 .text-button:hover,
 .studio-footer a:hover {
@@ -275,11 +277,13 @@ body {
   height: 20px;
 }
 .choice[aria-pressed='true'],
-.style-choice[aria-pressed='true'] {
+.style-choice[aria-pressed='true'],
+.shape-choice[aria-pressed='true'] {
   color: var(--foreground);
 }
 .choice[aria-pressed='true']::after,
-.style-choice[aria-pressed='true']::after {
+.style-choice[aria-pressed='true']::after,
+.shape-choice[aria-pressed='true']::after {
   position: absolute;
   bottom: 0;
   left: 50%;
@@ -290,23 +294,52 @@ body {
   background: currentColor;
   content: '';
 }
-.shape-choice {
-  min-width: 44px;
-}
-.shape-choice:first-child,
 .module-choice:first-child {
   margin-left: -8px;
 }
+.shape-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 8px;
+}
+.shape-choice {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
 .shape-choice svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linejoin: round;
+  width: 56px;
+  height: 56px;
+  fill: currentColor;
+  opacity: 0.22;
+}
+.shape-choice:hover svg {
+  opacity: 0.4;
 }
 .shape-choice[aria-pressed='true'] svg {
-  fill: currentColor;
+  opacity: 1;
+}
+.setting-row .spacing-slider {
+  width: 60%;
+  margin-right: 13px;
+}
+/* The whole strip answers to a finger, not only the knob. */
+.spacing-slider > * {
+  height: 44px;
+}
+.spacing-slider [data-slot='slider-track'] {
+  background: rgb(0 0 0 / 14%);
+}
+.spacing-slider [data-slot='slider-thumb'] {
+  border-color: var(--foreground);
+  width: 26px;
+  height: 26px;
 }
 .module-choice {
   min-width: 34px;

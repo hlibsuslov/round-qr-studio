@@ -66,6 +66,42 @@
     {
       "file": "doodle-page.js",
       "why": "Themes: let Studio prepare a library."
+    },
+    {
+      "file": "place.js",
+      "why": "Speed: forget the map of free places whenever a line is drawn or erased."
+    },
+    {
+      "file": "place.js",
+      "why": "Speed: a map that tells for 32 places at once which of them are too close to a line."
+    },
+    {
+      "file": "place.js",
+      "why": "Speed: offer that map to fillSpot()."
+    },
+    {
+      "file": "place.js",
+      "why": "Speed: look up all points of a drawing in one table instead of two coordinates at a time."
+    },
+    {
+      "file": "place.js",
+      "why": "Speed: look only at the places in a row where every point of the drawing has room."
+    },
+    {
+      "file": "qr.js",
+      "why": "Speed: compare weights first and look at bits only for a pivot that could be exchanged."
+    },
+    {
+      "file": "qr.js",
+      "why": "Speed: keep the weights of the pivots at hand."
+    },
+    {
+      "file": "qr.js",
+      "why": "Speed: a search tries two sizes in turn, so remember the preparations for both."
+    },
+    {
+      "file": "place.js",
+      "why": "Speed: one map serves all drawings tried in a spot."
     }
   ],
   "sha256": {

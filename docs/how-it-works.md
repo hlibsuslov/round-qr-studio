@@ -39,15 +39,15 @@ Doodle has eight sets of drawings. _Original_ is the one of the engine; the othe
 
 A code is never cut or bent to a shape. It stays a square inside the silhouette, and decoration that carries no data fills the rest.
 
-The QR standard asks for four light modules on every side. How much of that remains depends on the style:
+The QR standard asks for four light modules on every side. A pattern that far away no longer looks like part of the code, so **Spacing** sets the distance, from zero to four modules. The code itself never changes size.
 
-| Style                              | Light margin                                                                                                   |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Doodle and Icons, every shape      | Four modules, measured from the outermost line                                                                 |
-| Classic, square                    | Four modules                                                                                                   |
-| Classic, circle, hexagon, triangle | **None, except one module around each corner finder.** The pattern touches the code so that both look like one |
+| Style                       | Light margin at first                                                                                      | At the widest |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------- |
+| Every style, square         | Four modules. There is no pattern and no Spacing                                                           |               |
+| Doodle and Icons, elsewhere | One module, measured from the outermost line. At zero, half a module stays, because the lines are freehand | Four modules  |
+| Classic, elsewhere          | None, except one module around each corner finder: code and pattern look like one                          | Four modules  |
 
-Classic relies on level H and the scan check instead. If you want the full margin, use Square.
+In our measurements the distance made no difference to reading: at each distance 70 Doodle and 35 Icons pictures in seven shapes passed or failed the scan check about as often with a gap of zero, one or 2.5 modules as with no pattern at all. That was two software decoders, not phones. If you want the margin of the standard, use Square or the widest Spacing.
 
 A transparent background removes the paper. Doodle and Icons keep a light square under the code. Classic keeps nothing: put it on a plain background that contrasts with its ink.
 
@@ -60,17 +60,17 @@ After every change the finished picture, with its shape, colors and decoration, 
 | Must be read | At one of several sizes           | Five times: sharp, half size, small, blurred, and tilted with low contrast |
 | If it fails  | Can be saved, marked not verified | Not offered                                                                |
 
-When a new drawing fails, the app thins out the decoration, then removes it, then searches again. After five drawings that do not scan it suggests Square or Classic. In a triangle up to a third of the drawings fail, in the other shapes a few in a hundred. When a drawing fails after a change of color or shape, the app does not replace it by itself; it asks you to Shuffle, change the colors or use Square.
+When a new drawing fails, the app thins out the decoration, then removes it, then searches again. After five drawings that do not scan it suggests Square or Classic. In a triangle about a quarter of the drawings fail, in the other shapes fewer. When a drawing fails after a change of color or shape, the app does not replace it by itself; it asks you to Shuffle, change the colors or use Square.
 
 The check is one decoder looking at pixels. Your printer, paper, lamination, light and phone are not part of it.
 
 ## Shuffle, Back and Replay
 
-- **Shuffle** searches for a new drawing from a new random seed.
+- **Shuffle** shows another drawing. Every searcher brings one home, so the next ones are there at once; when they run out, the app looks for more in advance.
 - **Back** returns the drawing before. The last eight are kept for each style, in memory only, until the content changes.
 - **Replay** draws the finished strokes again and never searches. With reduced motion it shows a few still stages.
 
-A new color or shape keeps the drawing. It is only colored, decorated and checked again.
+A new color, shape or spacing keeps the drawing. It is only colored, decorated and checked again.
 
 ## Downloads
 

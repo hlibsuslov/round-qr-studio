@@ -6,7 +6,8 @@ import {
   SMALL,
   type DoodleLook,
 } from '../../vendor/doodle-qr/render.js';
-import type { ArtFrame } from './frame.ts';
+import { isOutline, insideOutline } from '../qr-silhouette.ts';
+import { ART_SPACING, clearance, type ArtFrame } from './frame.ts';
 import { doodleSet } from './themes/index.ts';
 import type { ThemeId } from './themes/names.ts';
 import type { ArtStyle, DecorLevel, Point, Stroke } from './types.ts';
@@ -28,6 +29,8 @@ export const RING_LIKE = new Set([
   'target',
   'washer',
   'eye',
+  'owl',
+  'snowman',
 ]);
 
 interface Item {
@@ -126,6 +129,7 @@ export function insideSilhouette(
   y: number,
   inset: number,
 ) {
+  if (isOutline(shape)) return insideOutline(shape, x, y, inset);
   const c = SHAPE_SIZE / 2;
   if (shape === 'circle') return Math.hypot(x - c, y - c) <= 360 - inset;
   // The slanted sides rise two units for each one across.
@@ -144,7 +148,7 @@ export function insideSilhouette(
 const GRID = 0.5; // resolution of the map of free space, in modules
 /** Attempts per kind of drawing, and the free space around each, in modules. */
 const LEVELS = {
-  full: { big: 260, small: 700, specks: 220, gap: 1.1 },
+  full: { big: 500, small: 2600, specks: 220, gap: 0.9 },
   light: { big: 60, small: 90, specks: 0, gap: 2.4 },
 } as const;
 
@@ -162,11 +166,15 @@ export function decorate(
   seed: number,
   level: DecorLevel,
   theme: ThemeId = 'original',
+  spacing = ART_SPACING,
 ): readonly Stroke[] {
   if (level === 'none' || shape === 'square') return [];
-  const { gap, ...tries } = LEVELS[level];
+  const { gap: least, ...tries } = LEVELS[level];
+  // Close to the code the drawings also stand closer together, as those inside it do.
+  // Icons are filled shapes and need more air between them than lines do.
+  const gap = least + spacing * 0.08 + (style === 'icons' ? 0.3 : 0);
   const r = rng((seed ^ salt(shape + style)) >>> 0);
-  const { step, codeX, codeY, quiet, modules } = frame;
+  const { step, codeX, codeY, modules } = frame;
   const x0 = -codeX / step;
   const y0 = -codeY / step;
   const across = Math.ceil(SHAPE_SIZE / step / GRID);
@@ -176,7 +184,7 @@ export function decorate(
   const free = new Uint8Array(across * across);
   const spots: Point[] = [];
   // Half of the widest pen, and half a cell because points are rounded to the grid.
-  const keep = quiet + 0.55 + GRID / 2;
+  const keep = clearance(frame, spacing) + 0.55 + GRID / 2;
   for (let j = 0; j < across; j++)
     for (let i = 0; i < across; i++) {
       const u = x0 + i * GRID;

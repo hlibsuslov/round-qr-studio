@@ -96,11 +96,12 @@ const composeKey = ({
   ]);
 /** Only what the style uses, so that a hidden setting never causes work. */
 const lookKey = ({ style, look }: StudioInput) => {
-  const { shape, ink, paper, transparent } = look;
+  const { shape, ink, paper, transparent, spacing } = look;
   const common = [shape, ink, transparent && style === 'classic' ? '' : paper];
   return JSON.stringify([
     ...common,
     transparent,
+    shape === 'square' ? '' : spacing,
     ...(style === 'classic'
       ? [look.dotStyle, look.eyeStyle, look.iconData]
       : style === 'icons'
@@ -119,6 +120,14 @@ export class StudioSession {
   private input: StudioInput | null = null;
   /** Compositions for the current payload, newest last. Memory only, gone with the payload. */
   private readonly past = new Map<QrStyle, Composition[]>();
+  /** What else the last search found, best first: the next Shuffle needs no search. */
+  private spare: Composition[] = [];
+  /** Someone who used up the spares is likely to ask again, so more are looked for in advance. */
+  private coming: {
+    readonly key: string;
+    readonly work: AbortController;
+    readonly pages: Promise<readonly Composition[]>;
+  } | null = null;
   /** Pictures that already passed, so that Back and a changed mind are instant. */
   private passed = new Map<string, Rendered>();
   private request = 0;
@@ -156,6 +165,7 @@ export class StudioSession {
       // A code for earlier content must not become available again.
       this.past.clear();
       this.passed.clear();
+      this.forgetSpares();
     }
     this.drop();
     if (!input.payload) {
@@ -206,6 +216,7 @@ export class StudioSession {
   /** Stops a search. The last composition for this input, if any, comes back. */
   cancel() {
     if (this.snapshot.phase !== 'searching') return;
+    this.forgetSpares();
     if (this.current()) void this.run(false);
     else {
       this.drop();
@@ -222,6 +233,7 @@ export class StudioSession {
     this.drop();
     this.past.clear();
     this.passed.clear();
+    this.forgetSpares();
     this.input = null;
     this.snapshot = EMPTY;
   }
@@ -266,6 +278,20 @@ export class StudioSession {
             : !!this.input && this.list(this.input.style).length > 1
           : false,
     });
+  }
+  private forgetSpares() {
+    this.spare = [];
+    this.coming?.work.abort();
+    this.coming = null;
+  }
+  private search(
+    adapter: StyleAdapter,
+    input: StudioInput,
+    signal: AbortSignal,
+  ) {
+    const { style, payload, caption, theme } = input;
+    const seed = this.tools.nextSeed();
+    return adapter.compose({ style, payload, caption, theme, seed }, signal);
   }
   /** Makes everything in progress irrelevant. */
   private drop() {
@@ -334,18 +360,27 @@ export class StudioSession {
     let input = this.input;
     if (!input) return;
     let found = 0;
-    for (let round = 0; round < (found ? SCAN_ROUNDS : ROUNDS); round++) {
-      const candidates = await adapter.compose(
-        {
-          style: input.style,
-          payload: input.payload,
-          caption: input.caption,
-          theme: input.theme,
-          seed: this.tools.nextSeed(),
-        },
-        signal,
-      );
-      for (const candidate of candidates) {
+    const wanted = composeKey(input);
+    if (this.coming && this.coming.key !== wanted) {
+      this.coming.work.abort();
+      this.coming = null;
+    }
+    let candidates: readonly Composition[] = this.spare.filter(
+      (one) => composeKey(one) === wanted,
+    );
+    this.spare = [];
+    if (!candidates.length && this.coming?.key === wanted) {
+      candidates = await this.coming.pages;
+      if (!live()) return;
+      this.coming = null;
+    }
+    for (
+      let round = candidates.length ? -1 : 0;
+      round < (found ? SCAN_ROUNDS : ROUNDS);
+      round++
+    ) {
+      if (round >= 0) candidates = await this.search(adapter, input, signal);
+      for (const [i, candidate] of candidates.entries()) {
         if (!live()) return;
         found++;
         let rendered: Rendered | null;
@@ -361,6 +396,15 @@ export class StudioSession {
         const list = this.list(input.style);
         list.push(candidate);
         if (list.length > KEPT) list.shift();
+        this.spare = candidates.slice(i + 1);
+        if (round < 0 && !this.spare.length) {
+          const ahead = new AbortController();
+          this.coming = {
+            key: wanted,
+            work: ahead,
+            pages: this.search(adapter, input, ahead.signal).catch(() => []),
+          };
+        }
         this.finish(rendered);
         if (input.style === 'classic') await this.confirm(rendered, live);
         return;

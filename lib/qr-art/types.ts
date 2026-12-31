@@ -25,6 +25,8 @@ export interface Look {
   readonly ink: string;
   readonly paper: string;
   readonly transparent: boolean;
+  /** Light modules between the code and what surrounds it inside the shape, 0 to 4. */
+  readonly spacing: number;
   /** Icons only: the flat colour inside the icons, or 'auto' to follow the ink. */
   readonly accent: string;
   readonly dotStyle: DotStyle;

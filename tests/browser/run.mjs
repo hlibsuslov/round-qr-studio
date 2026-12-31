@@ -94,7 +94,7 @@ async function openStudio(browser, options = {}, prepare = async () => {}) {
       await studio.verified();
       return studio.picture();
     },
-    /** The picture on show, as SVG. */
+    /** The picture on show, as SVG; during a search that is the last one. */
     picture: async () =>
       decodeURIComponent(
         (await page.locator('.qr-shape img').getAttribute('src')).slice(
@@ -314,14 +314,16 @@ const SCENARIOS = {
     assert.deepEqual(studio.errors, []);
   },
 
-  /** All twelve pairs of style and shape, as saved by the browser. */
+  /** Every pair of style and shape, as saved by the browser. */
   async matrix(browser) {
     const studio = await openStudio(browser);
     await studio.link.fill(LINK);
     await studio.shape('Square');
     for (const style of ['Classic', 'Doodle', 'Icons']) {
       await studio.style(style);
-      for (const shape of ['Square', 'Circle', 'Hexagon', 'Triangle']) {
+      for (const shape of await studio.page
+        .locator('.shape-choice')
+        .allTextContents()) {
         await studio.shape(shape);
         await studio.page.waitForTimeout(100);
         await studio.verifiedOrRedrawn();
@@ -333,6 +335,53 @@ const SCENARIOS = {
           );
       }
     }
+    assert.deepEqual(studio.errors, []);
+  },
+
+  /** Spacing moves the pattern, never the code, and is offered only where there is a pattern. */
+  async spacing(browser) {
+    const studio = await openStudio(browser);
+    const { page } = studio;
+    const slider = page.getByRole('slider', { name: 'Spacing' });
+    const code = (svg) => svg.match(/<g data-code[\s\S]*?<\/g>/)?.[0];
+    await studio.link.fill(LINK);
+    await studio.shape('Heart');
+    for (const style of ['Classic', 'Doodle', 'Icons']) {
+      await studio.style(style);
+      await page.waitForTimeout(100);
+      await studio.verified();
+      const usual = await slider.inputValue();
+      assert.equal(usual, style === 'Classic' ? '0' : '1');
+      const before = await studio.picture();
+      await slider.focus();
+      const wide = await studio.change(() => page.keyboard.press('End'));
+      assert.equal(await slider.inputValue(), '4');
+      if (style !== 'Classic') assert.ok(code(wide));
+      assert.equal(code(wide), code(before), 'the code stays as it is');
+      assert.deepEqual(
+        await decodeSaved(await studio.save('PNG', `spacing-${style}`)),
+        [LINK],
+      );
+      const back = await studio.change(async () => {
+        await slider.focus();
+        for (let i = 0; i < (style === 'Classic' ? 8 : 6); i++)
+          await page.keyboard.press('ArrowLeft');
+        assert.equal(await slider.inputValue(), usual);
+        await page.waitForTimeout(300);
+      });
+      // Classic numbers its clip paths anew every time.
+      const plain = (svg) => svg.replace(/-\d+(?=["')])/g, '');
+      assert.equal(
+        digest(plain(back)),
+        digest(plain(before)),
+        `${style}: as it was`,
+      );
+      await page.reload({ waitUntil: 'networkidle' });
+      await studio.link.fill(LINK);
+      await studio.shape('Heart');
+    }
+    await studio.shape('Square');
+    assert.equal(await slider.count(), 0);
     assert.deepEqual(studio.errors, []);
   },
 
@@ -424,8 +473,13 @@ const SCENARIOS = {
     assert.ok(await studio.download.isDisabled());
     await button('Try again').click();
     await studio.verified();
+    // The first ones come from the last search; after them it takes a new one.
+    for (let i = 0; i < 4 && !(await button('Stop').isVisible()); i++) {
+      await studio.verified();
+      await button('Shuffle').click();
+      await page.waitForTimeout(1000);
+    }
     const before = await studio.picture();
-    await button('Shuffle').click();
     await page.getByText('Previous result').waitFor();
     // A click on the disabled button must not save the old picture.
     let saved = 0;
@@ -655,7 +709,12 @@ const SCENARIOS = {
           for (const el of document.querySelectorAll(
             'main button, main input:not([type=checkbox]):not([type=color]), main select, main textarea, main a',
           )) {
-            const { width: w, height: h } = el.getBoundingClientRect();
+            // A slider can be touched anywhere along its strip.
+            const target =
+              el.type === 'range'
+                ? el.closest('[data-slot=slider]').firstElementChild
+                : el;
+            const { width: w, height: h } = target.getBoundingClientRect();
             if (!w || !el.checkVisibility()) continue;
             if (
               matchMedia('(pointer: coarse)').matches &&

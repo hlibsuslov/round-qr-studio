@@ -101,6 +101,7 @@ export function artLayers(
       composition.seed,
       level,
       composition.theme,
+      look.spacing,
     ),
   };
 }

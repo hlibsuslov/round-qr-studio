@@ -276,15 +276,21 @@ function reduce(version, basis, weight, order) {
           break;
         }
     }
+  const held = Float64Array.from(pivots, (pos) => w[pos]);
   for (let swapped = !fresh, sweep = 0; swapped && sweep < 4; sweep++) {
     swapped = false;
     const idle = [];
     for (let pos = 0; pos < total; pos++) if (holder[pos] < 0 && w[pos] > SLACK) idle.push(pos);
     for (const pos of byWeight(idle)) {
       let least = -1;
-      for (let k = 0; k < count; k++) if (has(k, pos) && (least < 0 || w[pivots[k]] < w[pivots[least]])) least = k;
-      if (least >= 0 && w[pivots[least]] < w[pos] - SLACK) {
+      for (let k = 0, most = w[pos] - SLACK; k < count; k++)
+        if (held[k] < most && has(k, pos)) {
+          least = k;
+          most = held[k];
+        }
+      if (least >= 0) {
         claim(least, pos);
+        held[least] = w[pos];
         swapped = true;
       }
     }
@@ -368,11 +374,15 @@ function solveMask(version, mask, basis, reduced, order, target, weight, { spend
   return { matrix, mask, cost, freeBits: pivots.length };
 }
 
-let cached = {};
+const cached = new Map();
+let cachedText;
 function basisFor(text, version) {
-  const key = version + text;
-  if (cached.key !== key) cached = { key, basis: buildBasis(version, encode(text, version)) };
-  return cached.basis;
+  if (cachedText !== text) {
+    cached.clear();
+    cachedText = text;
+  }
+  if (!cached.has(version)) cached.set(version, buildBasis(version, encode(text, version)));
+  return cached.get(version);
 }
 
 /**
@@ -419,8 +429,6 @@ function settled(text, version, mask) {
   return { size, known };
 }
 
-const forget = () => {
-  cached = {};
-};
+const forget = () => cached.clear();
 
 export { solve, fits, settled, encode, alignments, VERSIONS, forget };
