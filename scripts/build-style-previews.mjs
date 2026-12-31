@@ -1,4 +1,5 @@
-// Writes public/styles/{classic,doodle,icons}.svg: real codes for https://example.com.
+// Writes public/styles: {classic,doodle,icons}.svg are real codes for https://example.com, and
+// theme-*.svg is one drawing of each Doodle theme.
 //
 //   node --experimental-strip-types scripts/build-style-previews.mjs [classic-export.svg]
 //
@@ -7,6 +8,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { search } from '../lib/qr-art/search.ts';
 import { renderArt } from '../lib/qr-art/svg.ts';
+import { doodleSet } from '../lib/qr-art/themes/index.ts';
+import { bounds, parse, penOf } from '../vendor/doodle-qr/render.js';
 
 const payload = 'https://example.com';
 const look = {
@@ -29,6 +32,31 @@ const save = (style, svg, [from, size]) =>
 
 const [classic] = process.argv.slice(2);
 if (classic) save('classic', readFileSync(classic, 'utf8'), [44, 672]);
+
+/** The drawing that stands for each theme. */
+const EMBLEMS = {
+  original: 'cat',
+  crypto: 'coin',
+  web3: 'chain',
+  school: 'backpack',
+  work: 'laptop',
+  business: 'briefcase',
+  cafe: 'mug',
+  travel: 'suitcase',
+};
+for (const [theme, name] of Object.entries(EMBLEMS)) {
+  const strokes = parse(doodleSet(theme).doodles[name].looks[0].ink);
+  const { x0, y0, w, h } = bounds(strokes);
+  const side = Math.max(w, h) + 1.2;
+  const line = ({ pts, closed }) =>
+    pts.length === 1
+      ? `M${pts[0].map((v) => +v.toFixed(2)).join(' ')}h.01`
+      : `M${pts.map((point) => point.map((v) => +v.toFixed(2)).join(' ')).join('L')}${closed ? 'z' : ''}`;
+  writeFileSync(
+    new URL(`theme-${theme}.svg`, out),
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${[x0 + w / 2 - side / 2, y0 + h / 2 - side / 2, side, side].map((v) => +v.toFixed(2)).join(' ')}"><g fill="none" stroke="${look.ink}" stroke-linecap="round" stroke-linejoin="round">${strokes.map((stroke) => `<path stroke-width="${penOf(stroke)}" d="${line(stroke)}"/>`).join('')}</g></svg>\n`,
+  );
+}
 
 await Promise.all(
   [

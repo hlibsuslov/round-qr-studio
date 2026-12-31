@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '@iconify/react';
-import { Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Plus, Search } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -103,26 +102,20 @@ export function IconPicker({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button
-            variant="outline"
-            className="icon-picker-trigger h-[72px] min-w-0 flex-1 justify-center rounded-sm bg-white px-3"
+          <button
+            type="button"
+            className="icon-picker-trigger icon-button"
+            aria-label={
+              selected ? `Center icon: ${selected}` : 'Choose a center icon'
+            }
+            title="Choose an icon"
           />
         }
       >
-        {selected ? (
-          <>
-            <Icon icon={selected} className="size-5" />
-            <span className="min-w-0 truncate">{selected}</span>
-          </>
-        ) : (
-          <>
-            <Search />
-            <span>Browse icons</span>
-          </>
-        )}
+        {selected ? <Icon icon={selected} /> : <Plus aria-hidden="true" />}
       </DialogTrigger>
-      <DialogContent className="icon-dialog flex max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-hidden rounded-sm p-0 md:h-[520px] md:max-w-[640px]">
-        <DialogHeader className="shrink-0 border-b px-5 py-4 pr-14">
+      <DialogContent className="icon-dialog flex max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-hidden p-0 md:h-[520px] md:max-w-[640px]">
+        <DialogHeader className="shrink-0 px-5 pt-5 pr-14">
           <DialogTitle className="text-base">Choose a center icon</DialogTitle>
           <DialogDescription className="sr-only">
             Search Iconify and select an icon for the center of your QR code.
@@ -131,7 +124,7 @@ export function IconPicker({
         <div className="shrink-0 px-5">
           <label
             htmlFor="icon-search"
-            className="flex h-12 items-center gap-2 rounded-sm border bg-white px-3"
+            className="flex h-12 items-center gap-2 rounded-md bg-muted px-3"
           >
             <Search className="size-4 text-muted-foreground" />
             <Input
@@ -162,7 +155,7 @@ export function IconPicker({
                     onSelect(icon);
                     setOpen(false);
                   }}
-                  className="grid aspect-square place-items-center rounded-sm border bg-background text-foreground hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"
+                  className="grid aspect-square place-items-center rounded-md text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Icon icon={icon} className="size-6" />
                 </button>

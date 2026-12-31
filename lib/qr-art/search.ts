@@ -6,13 +6,20 @@ import {
   fitMessage,
   forget,
   improve,
+  libraryOf,
   rng,
   sizesFor,
   versionFor,
   VERSIONS,
 } from '../../vendor/doodle-qr/index.js';
-import type { DoodleDraft, IconDraft } from '../../vendor/doodle-qr/index';
+import type {
+  DoodleDraft,
+  IconDraft,
+  Library,
+} from '../../vendor/doodle-qr/index';
 import { learnCyrillic } from './cyrillic.ts';
+import { doodleSet } from './themes/index.ts';
+import type { ThemeId } from './themes/names.ts';
 import type { ArtGeometry, ArtStyle } from './types.ts';
 
 // Looks for good pages. Follows search.js of doodle-qr (MIT, Copyright (c) 2026 Arman Khan):
@@ -34,6 +41,7 @@ export interface SearchJob {
   readonly style: ArtStyle;
   readonly payload: string;
   readonly caption: string;
+  readonly theme?: ThemeId;
   readonly seed: number;
   readonly budget: Budget;
 }
@@ -43,11 +51,20 @@ export interface Found {
   readonly seed: number;
 }
 
+// Prepared once per theme: the engine keeps the poses it has worked out with the drawings.
+const libraries = new Map<ThemeId, Library>();
+function libraryFor(theme: ThemeId) {
+  if (theme === 'original') return undefined;
+  let library = libraries.get(theme);
+  if (!library) libraries.set(theme, (library = libraryOf(doodleSet(theme))));
+  return library;
+}
+
 const pause = () => new Promise<void>((done) => setTimeout(done));
 
 /** Pages for one job, best first. Gives way every few steps and stops as soon as nobody wants the answer. */
 export async function search(
-  { style, payload, caption, seed, budget }: SearchJob,
+  { style, payload, caption, theme = 'original', seed, budget }: SearchJob,
   wanted: () => boolean,
 ): Promise<Found[]> {
   // The solver reuses its last matrix for the same text, which would make results depend on history.
@@ -92,6 +109,7 @@ export async function search(
 
   const sizes = sizesFor(payload, caption);
   if (!sizes.length) return [];
+  const library = libraryFor(theme);
   let best: { page: DoodleDraft; seed: number } | null = null;
   let duds = 0;
   for (
@@ -105,6 +123,7 @@ export async function search(
       message: caption,
       version: sizes[turn % sizes.length],
       seed: own,
+      library,
     });
     if (!page) duds++;
     else if (!best || page.best.score < best.page.best.score)

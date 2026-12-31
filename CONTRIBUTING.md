@@ -1,34 +1,21 @@
 # Contributing
 
-Thanks for helping improve Round QR Studio.
+1. Look for an existing [issue](https://github.com/hlibsuslov/round-qr-studio/issues) or pull request. Open an issue before a large feature or redesign.
+2. Fork the repository and branch from `main`. [Development](docs/development.md) covers setup and tests.
+3. Make one coherent change, with the words people will see in it.
+4. Run `npm run check`.
+5. Open a small pull request. Say what changed, why, and how you checked it. Link related issues, add screenshots of visual changes, and point out new dependencies or effects on deployment.
 
-## Before you start
+## QR guardrails
 
-- Search existing issues and pull requests to avoid duplicate work.
-- Open an issue before a large feature or visual redesign so the approach can be discussed.
-- Use Node.js 22.13 or newer and install dependencies with `npm ci`.
-
-## Development workflow
-
-1. Fork the repository and create a focused branch from `main`.
-2. Make one coherent change and include user-facing copy where needed.
-3. Run `npm run check` before opening a pull request.
-4. Explain what changed, why it changed, and how you verified it.
-
-## QR-specific guardrails
-
-- Do not warp, crop, or cover the encoded QR matrix.
-- Keep high error correction in Classic, and the protected quiet zone in every style.
-- Doodle and Icons stay at level L with the solver's own limits. Never allow more damage for a prettier drawing.
-- Do not edit `vendor/doodle-qr/esm`; change `scripts/sync-doodle-qr.mjs` and run it.
+- Never warp, crop or cover the code. The Classic center icon is the one exception, and level H is there to repair it.
+- Classic stays at level H. Doodle and Icons stay at level L with the engine's own limits: no extra damage for a prettier drawing.
+- Silhouette decoration stays outside the code and carries no data.
+- Keep four light modules around Doodle and Icons, and around Classic in Square. In the other Classic shapes the pattern [already reaches the code](docs/how-it-works.md#shapes-and-the-light-margin); keep at least the light module around each finder.
 - "Scan verified" may only follow a successful check of the picture on show.
-- Never put content, captions or file names made of them into requests, logs or storage.
-- Treat silhouette particles as decoration outside the QR core.
-- Verify layout changes at desktop and mobile breakpoints.
-- Keep PNG and SVG exports visually consistent with the preview.
+- PNG and SVG match the preview.
+- Content, captions and file names made of them never go into requests, logs or storage.
+- Layout changes are checked at phone and desktop widths.
+- Do not edit `vendor/doodle-qr/esm`. Change `scripts/sync-doodle-qr.mjs` and run it.
 
-## Pull requests
-
-Keep pull requests small enough to review comfortably. Add screenshots for visual changes, link related issues, and call out any dependency or deployment impact.
-
-By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities [privately](SECURITY.md).

@@ -60,7 +60,8 @@ const text = `${[
   `Round QR Studio includes the following third-party work.`,
   `Doodle QR (MIT)\n${upstream.repository}\nCommit ${upstream.commit}, adapted for Round QR Studio\n\n${read('vendor/doodle-qr/LICENSE')}`,
   ...SHIPPED.map(licenseOf),
-  `Geist and Geist Mono (SIL Open Font License 1.1)\n\nCopyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)\nLicence text: https://openfontlicense.org`,
+  `shadcn/ui (MIT)\nhttps://github.com/shadcn-ui/ui\nThe components in components/ui, adapted\n\n${read('vendor/licenses/shadcn-ui.txt')}`,
+  `Geist and Geist Mono (SIL Open Font License 1.1)\nhttps://github.com/vercel/geist-font\n\n${read('vendor/licenses/geist.txt')}`,
 ].join(`\n\n${'-'.repeat(72)}\n\n`)}\n`;
 
 const target = new URL('public/third-party-notices.txt', root);

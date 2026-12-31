@@ -279,7 +279,7 @@ function fillSpot(page, pool, [hx, hy], r, { looks, veto, gap = 0.9, reward = 0.
   let best = null;
   const HX = Math.round(hx * Q);
   const HY = Math.round(hy * Q);
-  for (let t = 0; t < looks; t++) {
+  for (let t = 0; t < looks && pool.length; t++) {
     const { id, name, look, taste } = r.pick(pool);
     const s = anyPose(look, r);
     const w = Math.ceil(s.b.w * Q);

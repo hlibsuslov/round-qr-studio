@@ -1,6 +1,9 @@
-import { Download } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@/components/ui/native-select';
 import type { FilmMethod } from '@/lib/qr-art/film';
 import type { Rendered } from '@/lib/qr-art/types';
 import type { ContentType } from '@/lib/qr-content';
@@ -110,30 +113,16 @@ export function ExportBar({
     : failure && failure.for === rendered
       ? failure.text
       : format === 'video' && method?.extension === 'webm'
-        ? 'This browser records WebM instead of MP4. Some apps and iPhones do not play it.'
+        ? 'WebM: some apps and iPhones do not play it.'
         : format === 'video'
-          ? 'About 10 seconds. Only the finished code at the end scans.'
+          ? 'Only the last frame scans.'
           : '';
 
   return (
     <div className="export-bar">
       <div className="export-controls">
-        <fieldset className="format-choice" aria-label="Download format">
-          {formats.map(({ value, label: text }) => (
-            <button
-              key={value}
-              type="button"
-              className="visual-choice"
-              aria-pressed={format === value}
-              disabled={busy}
-              onClick={() => setChosen(value)}
-            >
-              {text}
-            </button>
-          ))}
-        </fieldset>
         {format === 'png' && (
-          <select
+          <NativeSelect
             className="size-choice"
             aria-label="PNG size"
             value={size}
@@ -146,19 +135,35 @@ export function ExportBar({
             }
           >
             {PNG_SIZES.map((one) => (
-              <option key={one} value={one}>
+              <NativeSelectOption key={one} value={one}>
                 {one} px
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         )}
+        <fieldset
+          className="format-choice choices"
+          aria-label="Download format"
+        >
+          {formats.map(({ value, label: text }) => (
+            <button
+              key={value}
+              type="button"
+              className="choice"
+              aria-pressed={format === value}
+              disabled={busy}
+              onClick={() => setChosen(value)}
+            >
+              {text}
+            </button>
+          ))}
+        </fieldset>
         <Button
           className="download-button"
           aria-label={`Download ${label}`}
           onClick={save}
           disabled={!rendered || busy || noVideo}
         >
-          <Download data-icon="inline-start" />
           {busy && format === 'video' ? `Filming ${filmed}%` : 'Download'}
         </Button>
       </div>

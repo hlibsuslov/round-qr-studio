@@ -27,34 +27,33 @@ const STYLE_NAMES = { classic: 'QR', doodle: 'Doodle QR', icons: 'Icons QR' };
 /** One sentence about the picture on show, true at every moment. */
 function describe({ snapshot, content, centerIcon, design }: Studio) {
   const { phase, problem, scan } = snapshot;
-  if (content.error) return { tone: 'bad', text: content.error };
+  if (content.error) return { tone: 'bad', text: 'Check the content.' };
   if (centerIcon.error) return { tone: 'bad', text: centerIcon.error };
   if (problem) return { tone: 'bad', text: problem.message };
   if (phase === 'empty')
     return {
       tone: 'idle',
-      text: 'Enter your content to create the QR code.',
+      text: 'Enter your content.',
     };
-  if (centerIcon.pending) return { tone: 'busy', text: 'Loading center icon…' };
+  if (centerIcon.pending) return { tone: 'busy', text: 'Loading icon…' };
   if (phase === 'searching')
     return design.style === 'classic'
-      ? { tone: 'busy', text: 'Creating QR code…' }
-      : { tone: 'busy', text: 'Drawing a composition that scans…' };
-  if (phase === 'checking')
-    return { tone: 'busy', text: 'Checking that it scans…' };
+      ? { tone: 'busy', text: 'Creating…' }
+      : { tone: 'busy', text: 'Drawing…' };
+  if (phase === 'checking') return { tone: 'busy', text: 'Checking the scan…' };
   if (phase === 'waiting') return { tone: 'busy', text: 'Updating…' };
   if (scan === 'verified')
     return {
       tone: 'good',
       text: 'Scan verified',
-      detail: 'On screen only: try a phone before you print.',
+      detail: 'Test before printing.',
     };
   if (scan === 'unverified')
     return {
       tone: 'warn',
-      text: 'Not verified. Test it with a phone before you use it.',
+      text: 'Not verified. Test it with a phone.',
     };
-  return { tone: 'busy', text: 'Ready. Checking that it scans…' };
+  return { tone: 'busy', text: 'Checking the scan…' };
 }
 
 export function PreviewPanel({ studio }: { studio: Studio }) {
@@ -90,6 +89,7 @@ export function PreviewPanel({ studio }: { studio: Studio }) {
           <NextImage
             className="h-full w-full"
             data-stale={old}
+            data-covered={playing}
             width={760}
             height={760}
             unoptimized
@@ -111,28 +111,13 @@ export function PreviewPanel({ studio }: { studio: Studio }) {
         </div>
       </div>
 
-      <div className="preview-status" data-tone={status.tone}>
-        {status.tone === 'good' ? (
-          <CircleCheck aria-hidden="true" />
-        ) : status.tone === 'bad' || status.tone === 'warn' ? (
-          <TriangleAlert aria-hidden="true" />
-        ) : (
-          <CircleDashed aria-hidden="true" />
-        )}
-        <output aria-live="polite" className="min-w-0 break-words">
-          <span className="font-semibold">{status.text}</span>
-          {status.detail && (
-            <span className="text-muted-foreground"> {status.detail}</span>
-          )}
-        </output>
-      </div>
       {problem && problem.remedies.length > 0 && (
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div className="preview-remedies">
           {problem.remedies.map((remedy) => (
             <button
               key={remedy}
               type="button"
-              className="visual-choice min-h-11 px-4 text-sm font-medium"
+              className="visual-choice"
               onClick={() => studio.remedy(remedy)}
             >
               {REMEDIES[remedy]}
@@ -141,54 +126,78 @@ export function PreviewPanel({ studio }: { studio: Studio }) {
         </div>
       )}
 
-      {art && (
-        <fieldset className="composition-actions" aria-label="Composition">
-          <button
-            type="button"
-            className="visual-choice"
-            onClick={studio.back}
-            disabled={!snapshot.canBack}
-          >
-            <Undo2 aria-hidden="true" /> Back
-          </button>
-          {searching ? (
-            <button
-              type="button"
-              className="visual-choice"
-              onClick={studio.cancel}
-            >
-              <Square aria-hidden="true" /> Stop
-            </button>
+      <div className="preview-bar">
+        <div className="preview-status" data-tone={status.tone}>
+          {status.tone === 'good' ? (
+            <CircleCheck aria-hidden="true" />
+          ) : status.tone === 'bad' || status.tone === 'warn' ? (
+            <TriangleAlert aria-hidden="true" />
           ) : (
+            <CircleDashed aria-hidden="true" />
+          )}
+          <output aria-live="polite" className="min-w-0 break-words">
+            <span className="font-semibold">{status.text}</span>
+            {status.detail && (
+              <span className="text-muted-foreground"> {status.detail}</span>
+            )}
+          </output>
+        </div>
+        {art && (
+          <fieldset className="composition-actions" aria-label="Composition">
             <button
               type="button"
-              className="visual-choice"
-              onClick={studio.shuffle}
-              disabled={!snapshot.canShuffle}
+              className="icon-button"
+              aria-label="Back"
+              title="Back"
+              onClick={studio.back}
+              disabled={!snapshot.canBack}
             >
-              <Shuffle aria-hidden="true" /> Shuffle
+              <Undo2 aria-hidden="true" />
             </button>
-          )}
-          <button
-            type="button"
-            className="visual-choice"
-            onClick={toggle}
-            disabled={!exportable}
-          >
-            {playing ? (
-              <Square aria-hidden="true" />
+            {searching ? (
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Stop"
+                title="Stop"
+                onClick={studio.cancel}
+              >
+                <Square aria-hidden="true" />
+              </button>
             ) : (
-              <Play aria-hidden="true" />
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Shuffle"
+                title="Shuffle"
+                onClick={studio.shuffle}
+                disabled={!snapshot.canShuffle}
+              >
+                <Shuffle aria-hidden="true" />
+              </button>
             )}
-            {playing ? 'Skip' : 'Replay'}
-          </button>
-        </fieldset>
-      )}
-      <ExportBar
-        rendered={exportable ? result : null}
-        contentType={contentType}
-        animated={art}
-      />
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={playing ? 'Skip' : 'Replay'}
+              title={playing ? 'Skip' : 'Replay'}
+              onClick={toggle}
+              disabled={!exportable}
+            >
+              {playing ? (
+                <Square aria-hidden="true" />
+              ) : (
+                <Play aria-hidden="true" />
+              )}
+            </button>
+          </fieldset>
+        )}
+        <ExportBar
+          rendered={exportable ? result : null}
+          contentType={contentType}
+          animated={art}
+        />
+      </div>
     </div>
   );
 }

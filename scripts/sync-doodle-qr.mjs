@@ -6,7 +6,7 @@
 //
 // upstream/ holds the original CommonJS files, byte for byte. esm/ is generated from them:
 // require() and module.exports become import and export, and the patches below are applied.
-// Nothing else changes, so the solver and the drawings stay the original ones.
+// Nothing else changes, so the solver and the original drawings stay as they are.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -67,6 +67,83 @@ export const PATCHES = [
     find: 'const page = arrange(text, fitMessage(message, version).lines, version, r);',
     replace:
       'const page = arrange(text, message ? fitMessage(message, version).lines : [], version, r);',
+  },
+  // A page can be drawn from another set of doodles. Without one, everything stays as it was.
+  {
+    file: 'doodle-page.js',
+    why: 'Themes: prepare a library of doodles once, the original one included.',
+    find: 'const BIG = pool(DOODLES, (d) => d.looks);\nconst SMALL = pool(MINIS, (looks) => looks);',
+    replace:
+      'const libraryOf = ({ doodles, minis, flourishes }) => ({\n  doodles,\n  flourishes,\n  big: pool(doodles, (d) => d.looks),\n  small: pool(minis, (looks) => looks),\n});\nconst ORIGINAL = libraryOf({ doodles: DOODLES, minis: MINIS });',
+  },
+  {
+    file: 'doodle-page.js',
+    why: 'Themes: small doodles may appear twice, whatever the library.',
+    find: 'const most = list === SMALL ? 2 : 1;',
+    replace: 'const most = list === page.library.small ? 2 : 1;',
+  },
+  {
+    file: 'doodle-page.js',
+    why: 'Themes: look for doodles with something to say in the library of the page.',
+    find: 'DOODLES[d.name]?.say &&',
+    replace: 'page.library.doodles[d.name]?.say &&',
+  },
+  {
+    file: 'doodle-page.js',
+    why: 'Themes: take what a doodle says from the library of the page.',
+    find: 'const word = DOODLES[says].say;',
+    replace: 'const word = page.library.doodles[says].say;',
+  },
+  {
+    file: 'doodle-page.js',
+    why: 'Themes: fill wide gaps from the library of the page.',
+    find: 'onOffer(page, BIG)',
+    replace: 'onOffer(page, page.library.big)',
+  },
+  {
+    file: 'doodle-page.js',
+    why: 'Themes: fill narrow gaps from the library of the page.',
+    find: 'onOffer(page, SMALL)',
+    replace: 'onOffer(page, page.library.small)',
+  },
+  {
+    file: 'doodle-page.js',
+    why: 'Themes: a library may choose the flourishes for holes that nothing fits.',
+    find: 'const name = r.pick(FLOURISHES);',
+    replace: 'const name = r.pick(page.library.flourishes ?? FLOURISHES);',
+  },
+  {
+    file: 'doodle-page.js',
+    why: 'Themes: a library may choose the flourishes for modules on their own.',
+    find: 'SPECKS[r.pick(FLOURISHES)]',
+    replace: 'SPECKS[r.pick(page.library.flourishes ?? FLOURISHES)]',
+  },
+  {
+    file: 'doodle-page.js',
+    why: 'Themes: accept a library for the page.',
+    find: 'function begin({ text, message, seed, version }) {',
+    replace:
+      'function begin({ text, message, seed, version, library = ORIGINAL }) {',
+  },
+  {
+    file: 'doodle-page.js',
+    why: 'Themes: keep the library with the page.',
+    find: 'const page = makePage(n, known, solid);',
+    replace:
+      'const page = makePage(n, known, solid);\n    page.library = library;',
+  },
+  {
+    file: 'place.js',
+    why: 'Themes: a small library can run out of drawings that are still allowed.',
+    find: '  for (let t = 0; t < looks; t++) {\n    const { id, name, look, taste } = r.pick(pool);',
+    replace:
+      '  for (let t = 0; t < looks && pool.length; t++) {\n    const { id, name, look, taste } = r.pick(pool);',
+  },
+  {
+    file: 'doodle-page.js',
+    why: 'Themes: let Studio prepare a library.',
+    find: 'module.exports = { begin, improve, finish };',
+    replace: 'module.exports = { begin, improve, finish, libraryOf };',
   },
 ];
 

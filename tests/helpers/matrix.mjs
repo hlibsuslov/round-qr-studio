@@ -33,10 +33,10 @@ function inkInQuietZone({ svg, composition, look }) {
   return ink;
 }
 
-export function testMatrix(style, seeds) {
+export function testMatrix(style, seeds, theme = 'original') {
   for (const [seed, caption] of seeds)
-    test(`${style}, seed ${seed}, caption "${caption}": all shapes scan`, async (t) => {
-      const pages = await compose(style, seed, { caption });
+    test(`${style}, ${theme}, seed ${seed}, caption "${caption}": all shapes scan`, async (t) => {
+      const pages = await compose(style, seed, { caption, theme });
       for (const shape of SHAPES)
         await t.test(shape, async () => {
           const look = { ...LOOK, shape };

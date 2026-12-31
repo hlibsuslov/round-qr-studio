@@ -1,8 +1,6 @@
 import {
   CalendarDays,
-  Check,
   ContactRound,
-  Copy,
   FileText,
   Link,
   Mail,
@@ -10,8 +8,7 @@ import {
   Phone,
   Wifi,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { MAX_QR_BYTES } from '@/lib/qr-content';
+import { STYLE_BYTES } from '@/lib/studio/presets';
 import { ContentFields } from './content-fields';
 import { useCopy } from './use-copy';
 import type { Studio } from './use-studio';
@@ -27,27 +24,33 @@ const CONTENT_TYPES = [
   { value: 'event', label: 'Event', icon: CalendarDays },
 ] as const;
 
-const limit = MAX_QR_BYTES.toLocaleString('en-US');
-
 export function ContentPanel({ studio }: { studio: Studio }) {
   const { contentType, setContentType, content, fields, setFields } = studio;
   const { payload, error, bytes } = content;
   const { copy, status } = useCopy(error ? '' : payload);
+  const most = STYLE_BYTES[studio.design.style];
+  // Numbers matter only when the room runs out.
+  const room =
+    bytes > most * 0.7
+      ? `${bytes.toLocaleString('en-US')} / ${most.toLocaleString('en-US')} bytes`
+      : '';
+  const composed = contentType !== 'url' && contentType !== 'text';
   return (
     <>
       <fieldset>
-        <legend className="section-label">Content</legend>
-        <div className="grid grid-cols-4 gap-2">
+        <legend className="sr-only">Content</legend>
+        <div className="choices choices-spread">
           {CONTENT_TYPES.map(({ value, label, icon: Icon }) => (
             <button
               key={value}
               type="button"
               onClick={() => setContentType(value)}
               aria-pressed={contentType === value}
-              className="content-choice visual-choice"
+              title={label}
+              className="content-choice choice"
             >
-              <Icon className="size-6" strokeWidth={1.6} aria-hidden="true" />
-              <span className="text-[11px] opacity-75">{label}</span>
+              <Icon strokeWidth={1.75} aria-hidden="true" />
+              <span className="sr-only">{label}</span>
             </button>
           ))}
         </div>
@@ -58,39 +61,28 @@ export function ContentPanel({ studio }: { studio: Studio }) {
           fields={fields}
           setFields={setFields}
         />
-        <output
-          id="content-feedback"
-          className={`mt-2 block text-xs leading-5 break-words ${error ? 'text-destructive' : 'text-muted-foreground'}`}
-        >
-          {error ||
-            (payload
-              ? `${bytes.toLocaleString('en-US')} / ${limit} bytes`
-              : `Maximum ${limit} encoded bytes. Text in any language is supported.`)}
-        </output>
-        {payload && !error && (
-          <div className="encoded-data">
-            <code className="min-w-0 flex-1 truncate">
-              {`${payload.slice(0, 180)}${payload.length > 180 ? '…' : ''}`}
-            </code>
-            <Button
-              variant="ghost"
-              className="size-11"
+        <div className="content-notes">
+          <output
+            id="content-feedback"
+            className={error ? 'text-destructive' : undefined}
+          >
+            {error ||
+              room ||
+              (status === 'error'
+                ? 'Could not copy. Check clipboard access.'
+                : '')}
+          </output>
+          {composed && payload && !error && (
+            <button
+              type="button"
+              className="text-button"
               aria-label="Copy encoded data"
               onClick={copy}
             >
-              {status === 'success' ? <Check /> : <Copy />}
-            </Button>
-          </div>
-        )}
-        <output
-          className={`block text-xs ${status === 'error' ? 'text-destructive' : 'sr-only'}`}
-        >
-          {status === 'error'
-            ? 'Could not copy. Check clipboard access and try again.'
-            : status === 'success'
-              ? 'Copied to clipboard.'
-              : ''}
-        </output>
+              {status === 'success' ? 'Copied' : 'Copy data'}
+            </button>
+          )}
+        </div>
       </section>
     </>
   );

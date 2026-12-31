@@ -51,6 +51,7 @@ function setup({ passes = () => true, patience = 5000 } = {}) {
     payload: 'A',
     style: 'doodle',
     caption: '',
+    theme: 'original',
     look: LOOK,
     waiting: false,
   };
@@ -148,6 +149,29 @@ test('Shuffle makes new compositions, Back returns the exact old one', async () 
   assert.equal(now().result, first);
   assert.ok(!now().canBack);
   assert.equal(searches.length, 3, 'Back never searches');
+});
+
+test('a theme is a new composition for Doodle only, and Back returns to the old one', async () => {
+  const { session, input, now, find, phase, back, searches } = setup();
+  session.update(input);
+  await find(1);
+  const first = now().result;
+  session.update({ ...input, theme: 'crypto' });
+  await find(2);
+  assert.equal(searches[1].request.theme, 'crypto');
+  assert.equal(now().result.composition.theme, 'crypto');
+  const composition = first.composition;
+  await back();
+  assert.equal(now().result, first);
+  assert.equal(now().result.composition, composition);
+  // What Back returned is passed in again by the page, which must not start anything.
+  session.update({ ...input, theme: composition.theme });
+  assert.equal(now().phase, 'ready');
+  session.update({ ...input, style: 'icons' });
+  await find(3);
+  session.update({ ...input, style: 'icons', theme: 'school' });
+  await phase('ready');
+  assert.equal(searches.length, 3);
 });
 
 test('history is short, per style, and gone with the content', async () => {

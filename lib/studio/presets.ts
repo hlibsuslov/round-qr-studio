@@ -1,6 +1,18 @@
 import type { Look, QrStyle } from '../qr-art/types.ts';
+import type { ThemeId } from '../qr-art/themes/names.ts';
+import { MAX_QR_BYTES } from '../qr-content.ts';
 
-export type Design = { readonly style: QrStyle } & Omit<Look, 'iconData'>;
+/** How much each style holds at most. */
+export const STYLE_BYTES: Record<QrStyle, number> = {
+  classic: MAX_QR_BYTES,
+  doodle: 106,
+  icons: 263,
+};
+
+export type Design = {
+  readonly style: QrStyle;
+  readonly theme: ThemeId;
+} & Omit<Look, 'iconData'>;
 
 /** Starting points made of ordinary settings: everything stays editable, and content is never touched. */
 export const PRESETS: {
@@ -45,6 +57,7 @@ export const PRESETS: {
 
 export const INITIAL_DESIGN: Design = {
   style: 'classic',
+  theme: 'original',
   shape: 'circle',
   ink: '#11130f',
   paper: '#ffffff',

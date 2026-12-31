@@ -1,38 +1,35 @@
-import { Check } from 'lucide-react';
 import type { ShapeType } from '@/lib/qr-shape';
 import type { Studio } from './use-studio';
 
-const SHAPES: { value: ShapeType; label: string }[] = [
-  { value: 'circle', label: 'Circle' },
-  { value: 'square', label: 'Square' },
-  { value: 'hexagon', label: 'Hexagon' },
-  { value: 'triangle', label: 'Triangle' },
+const SHAPES: { value: ShapeType; label: string; path: string }[] = [
+  {
+    value: 'circle',
+    label: 'Circle',
+    path: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18Z',
+  },
+  { value: 'square', label: 'Square', path: 'M4 4h16v16H4Z' },
+  { value: 'hexagon', label: 'Hexagon', path: 'M7 3.5h10l5 8.5-5 8.5H7L2 12Z' },
+  { value: 'triangle', label: 'Triangle', path: 'M12 3l10 18H2Z' },
 ];
 
 export function ShapePanel({ studio: { design, change } }: { studio: Studio }) {
   return (
     <fieldset>
-      <legend className="section-label">Shape</legend>
-      <div className="grid grid-cols-4 gap-2">
-        {SHAPES.map(({ value, label }) => (
+      <legend className="sr-only">Shape</legend>
+      <div className="choices">
+        {SHAPES.map(({ value, label, path }) => (
           <button
             key={value}
             type="button"
             onClick={() => change({ shape: value })}
             aria-pressed={design.shape === value}
-            className="shape-choice group flex flex-col items-center gap-2 py-2 text-xs font-medium"
+            title={label}
+            className="shape-choice choice"
           >
-            <span
-              className={`shape-swatch shape-swatch-${value}`}
-              aria-hidden="true"
-            >
-              {design.shape === value && (
-                <Check className="size-5" strokeWidth={2.5} />
-              )}
-            </span>
-            <span className="text-[11px] text-muted-foreground group-aria-pressed:text-foreground">
-              {label}
-            </span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={path} />
+            </svg>
+            <span className="sr-only">{label}</span>
           </button>
         ))}
       </div>

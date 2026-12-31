@@ -42,18 +42,11 @@ function Field({
   };
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">
-        {label}
-      </span>
+      <span className="option-label">{label}</span>
       {multiline ? (
-        <Textarea className="min-h-24 rounded-sm bg-background" {...shared} />
+        <Textarea className="min-h-24" {...shared} />
       ) : (
-        <Input
-          className="h-10 rounded-sm bg-background"
-          type={type}
-          min={min}
-          {...shared}
-        />
+        <Input className="h-10" type={type} min={min} {...shared} />
       )}
     </label>
   );
@@ -82,12 +75,10 @@ export function ContentFields({
   if (type === 'text')
     return (
       <label htmlFor="plain-text" className="block">
-        <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">
-          Plain text
-        </span>
+        <span className="option-label">Plain text</span>
         <Textarea
           id="plain-text"
-          className="min-h-24 rounded-sm bg-white"
+          className="min-h-24"
           value={fields.text}
           placeholder="Type anything you want to share"
           onChange={(event) =>
@@ -104,7 +95,6 @@ export function ContentFields({
           name="email"
           fields={fields}
           setFields={setFields}
-          placeholder="hello@example.com"
           type="email"
         />
         <Field
@@ -166,7 +156,6 @@ export function ContentFields({
           name="ssid"
           fields={fields}
           setFields={setFields}
-          placeholder="Studio Wi-Fi"
         />
         <Field
           label="Password"
@@ -174,12 +163,9 @@ export function ContentFields({
           disabled={fields.encryption === 'nopass'}
           fields={fields}
           setFields={setFields}
-          placeholder="Network password"
         />
         <div>
-          <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">
-            Security
-          </span>
+          <span className="option-label">Security</span>
           <Select
             value={fields.encryption}
             onValueChange={(value) =>
@@ -190,10 +176,7 @@ export function ContentFields({
               }))
             }
           >
-            <SelectTrigger
-              aria-label="Wi-Fi security"
-              className="h-10 w-full rounded-sm bg-white px-3"
-            >
+            <SelectTrigger aria-label="Wi-Fi security" className="h-10 w-full">
               <SelectValue>
                 {fields.encryption === 'WPA'
                   ? 'WPA / WPA2'
@@ -205,7 +188,7 @@ export function ContentFields({
             <SelectContent
               align="start"
               alignItemWithTrigger={false}
-              className="rounded-sm p-1 shadow-md"
+              className="shadow-md"
             >
               <SelectItem value="WPA" className="py-2.5">
                 WPA / WPA2
@@ -242,28 +225,24 @@ export function ContentFields({
           name="firstName"
           fields={fields}
           setFields={setFields}
-          placeholder="Alex"
         />
         <Field
           label="Last name"
           name="lastName"
           fields={fields}
           setFields={setFields}
-          placeholder="Morgan"
         />
         <Field
           label="Company"
           name="company"
           fields={fields}
           setFields={setFields}
-          placeholder="Company"
         />
         <Field
           label="Job title"
           name="jobTitle"
           fields={fields}
           setFields={setFields}
-          placeholder="Product designer"
         />
         <Field
           label="Phone"
@@ -278,7 +257,6 @@ export function ContentFields({
           name="contactEmail"
           fields={fields}
           setFields={setFields}
-          placeholder="alex@example.com"
           type="email"
         />
         <Field
@@ -286,14 +264,12 @@ export function ContentFields({
           name="website"
           fields={fields}
           setFields={setFields}
-          placeholder="https://example.com"
         />
         <Field
           label="Address"
           name="address"
           fields={fields}
           setFields={setFields}
-          placeholder="Street, city, country"
         />
       </div>
     );
@@ -304,14 +280,12 @@ export function ContentFields({
         name="eventTitle"
         fields={fields}
         setFields={setFields}
-        placeholder="Design review"
       />
       <Field
         label="Location"
         name="eventLocation"
         fields={fields}
         setFields={setFields}
-        placeholder="Meeting room or address"
       />
       <Field
         label="Starts"
@@ -335,7 +309,6 @@ export function ContentFields({
           multiline
           fields={fields}
           setFields={setFields}
-          placeholder="Optional event details"
         />
       </div>
     </div>

@@ -14,6 +14,54 @@
     {
       "file": "icon-page.js",
       "why": "Allow an Icons page without a greeting: the caption is optional in Studio."
+    },
+    {
+      "file": "doodle-page.js",
+      "why": "Themes: prepare a library of doodles once, the original one included."
+    },
+    {
+      "file": "doodle-page.js",
+      "why": "Themes: small doodles may appear twice, whatever the library."
+    },
+    {
+      "file": "doodle-page.js",
+      "why": "Themes: look for doodles with something to say in the library of the page."
+    },
+    {
+      "file": "doodle-page.js",
+      "why": "Themes: take what a doodle says from the library of the page."
+    },
+    {
+      "file": "doodle-page.js",
+      "why": "Themes: fill wide gaps from the library of the page."
+    },
+    {
+      "file": "doodle-page.js",
+      "why": "Themes: fill narrow gaps from the library of the page."
+    },
+    {
+      "file": "doodle-page.js",
+      "why": "Themes: a library may choose the flourishes for holes that nothing fits."
+    },
+    {
+      "file": "doodle-page.js",
+      "why": "Themes: a library may choose the flourishes for modules on their own."
+    },
+    {
+      "file": "doodle-page.js",
+      "why": "Themes: accept a library for the page."
+    },
+    {
+      "file": "doodle-page.js",
+      "why": "Themes: keep the library with the page."
+    },
+    {
+      "file": "place.js",
+      "why": "Themes: a small library can run out of drawings that are still allowed."
+    },
+    {
+      "file": "doodle-page.js",
+      "why": "Themes: let Studio prepare a library."
     }
   ],
   "sha256": {

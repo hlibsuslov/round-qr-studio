@@ -100,6 +100,7 @@ export function artLayers(
       frame,
       composition.seed,
       level,
+      composition.theme,
     ),
   };
 }

@@ -1,14 +1,15 @@
 import NextImage from 'next/image';
 import { Input } from '@/components/ui/input';
+import { THEMES } from '@/lib/qr-art/themes/names';
 import type { QrStyle } from '@/lib/qr-art/types';
 import { PRESETS } from '@/lib/studio/presets';
 import type { Studio } from './use-studio';
 
 // Real codes for https://example.com, made by scripts/build-style-previews.mjs.
-const STYLES: { value: QrStyle; label: string; hint: string }[] = [
-  { value: 'classic', label: 'Classic', hint: 'Clean modules' },
-  { value: 'doodle', label: 'Doodle', hint: 'Drawn by hand' },
-  { value: 'icons', label: 'Icons', hint: 'Made of icons' },
+const STYLES: { value: QrStyle; label: string }[] = [
+  { value: 'classic', label: 'Classic' },
+  { value: 'doodle', label: 'Doodle' },
+  { value: 'icons', label: 'Icons' },
 ];
 
 export function StylePanel({ studio }: { studio: Studio }) {
@@ -18,9 +19,9 @@ export function StylePanel({ studio }: { studio: Studio }) {
   return (
     <>
       <fieldset>
-        <legend className="section-label">Style</legend>
+        <legend className="sr-only">Style</legend>
         <div className="grid grid-cols-3 gap-2">
-          {STYLES.map(({ value, label, hint }) => (
+          {STYLES.map(({ value, label }) => (
             <button
               key={value}
               type="button"
@@ -35,21 +36,42 @@ export function StylePanel({ studio }: { studio: Studio }) {
                 height={120}
                 unoptimized
               />
-              <span className="text-xs font-semibold">{label}</span>
-              <span className="text-[11px] text-muted-foreground">{hint}</span>
+              <span>{label}</span>
             </button>
           ))}
         </div>
       </fieldset>
+      {design.style === 'doodle' && (
+        <fieldset>
+          <legend className="sr-only">Theme</legend>
+          <div className="theme-choices">
+            {THEMES.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                className="style-choice"
+                aria-pressed={design.theme === id}
+                onClick={() => change({ theme: id })}
+              >
+                <NextImage
+                  src={`/styles/theme-${id}.svg`}
+                  alt=""
+                  width={40}
+                  height={40}
+                  unoptimized
+                />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
       {design.style !== 'classic' && (
         <label className="block">
-          <span className="option-label">
-            Caption in the drawing (optional)
-          </span>
+          <span className="sr-only">Caption in the drawing, optional</span>
           <Input
-            className="h-11 rounded-sm bg-background"
             value={caption}
-            placeholder="hello"
+            placeholder="Caption"
             autoComplete="off"
             aria-invalid={!!captionProblem}
             aria-describedby="caption-hint"
@@ -57,29 +79,34 @@ export function StylePanel({ studio }: { studio: Studio }) {
           />
           <span
             id="caption-hint"
-            className={`mt-2 block text-xs leading-5 ${captionProblem ? 'text-destructive' : 'text-muted-foreground'}`}
+            className={captionProblem ? 'field-hint' : 'sr-only'}
+            data-bad={!!captionProblem}
           >
-            {captionProblem ||
-              'People read these words in the picture. Scanning still opens your content, not the caption, so keep passwords out of it.'}
+            {captionProblem || 'For people. Scanners ignore it.'}
           </span>
         </label>
       )}
-      <div>
-        <span className="option-label">Presets</span>
-        <div className="flex flex-wrap gap-2">
+      <fieldset>
+        <legend className="sr-only">Presets</legend>
+        <div className="flex flex-wrap justify-between">
           {PRESETS.map(({ name, hint, design: preset }) => (
             <button
               key={name}
               type="button"
-              className="visual-choice min-h-11 px-3 text-xs font-medium"
+              className="text-button"
               title={hint}
               onClick={() => change(preset)}
             >
+              <span
+                className="preset-colors"
+                style={{ background: preset.paper, color: preset.ink }}
+                aria-hidden="true"
+              />
               {name}
             </button>
           ))}
         </div>
-      </div>
+      </fieldset>
     </>
   );
 }

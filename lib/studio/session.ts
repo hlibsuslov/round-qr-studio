@@ -8,6 +8,7 @@ import {
   type StyleAdapter,
 } from '../qr-art/types.ts';
 import type { ScanResult } from '../qr-art/scan.ts';
+import type { ThemeId } from '../qr-art/themes/names.ts';
 
 // The one place that decides which picture is on show and whether it may be saved. It knows
 // nothing of React or the DOM: what it needs is passed in, which also makes races testable.
@@ -17,6 +18,7 @@ export interface StudioInput {
   readonly payload: string;
   readonly style: QrStyle;
   readonly caption: string;
+  readonly theme: ThemeId;
   readonly look: Look;
   /** Something the picture needs is still on its way, such as the center icon. */
   readonly waiting: boolean;
@@ -79,8 +81,18 @@ const EMPTY: Snapshot = {
   canBack: false,
 };
 
-const composeKey = ({ payload, style, caption }: StudioInput) =>
-  JSON.stringify([payload, style, style === 'classic' ? '' : caption]);
+const composeKey = ({
+  payload,
+  style,
+  caption,
+  theme,
+}: Pick<StudioInput, 'payload' | 'style' | 'caption' | 'theme'>) =>
+  JSON.stringify([
+    payload,
+    style,
+    style === 'classic' ? '' : caption,
+    style === 'doodle' ? theme : '',
+  ]);
 /** Only what the style uses, so that a hidden setting never causes work. */
 const lookKey = ({ style, look }: StudioInput) => {
   const { shape, ink, paper, transparent } = look;
@@ -170,7 +182,7 @@ export class StudioSession {
     if (this.snapshot.canShuffle) void this.run(true);
   }
 
-  /** The composition before this one, exactly as it was. Returns it, because its caption may differ. */
+  /** The composition before this one, exactly as it was. Returns it, because its caption and theme may differ. */
   back(): Composition | null {
     if (!this.input || !this.snapshot.canBack) return null;
     const list = this.list(this.input.style);
@@ -178,7 +190,8 @@ export class StudioSession {
     if (this.snapshot.phase !== 'problem' || !this.fresh) list.pop();
     const composition = list[list.length - 1];
     if (!composition) return null;
-    this.input = { ...this.input, caption: composition.caption };
+    const { caption, theme } = composition;
+    this.input = { ...this.input, caption, theme };
     void this.run(false);
     return composition;
   }
@@ -222,11 +235,7 @@ export class StudioSession {
     if (!this.input) return null;
     const list = this.list(this.input.style);
     const last = list[list.length - 1];
-    return last &&
-      last.payload === this.input.payload &&
-      (this.input.style === 'classic' || last.caption === this.input.caption)
-      ? last
-      : null;
+    return last && composeKey(last) === composeKey(this.input) ? last : null;
   }
 
   private publish(next: Snapshot) {
@@ -330,6 +339,7 @@ export class StudioSession {
           style: input.style,
           payload: input.payload,
           caption: input.caption,
+          theme: input.theme,
           seed: this.tools.nextSeed(),
         },
         signal,

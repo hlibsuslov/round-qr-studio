@@ -73,6 +73,7 @@ export const classicAdapter: StyleAdapter = {
       style: 'classic',
       payload,
       caption: '',
+      theme: 'original',
       seed,
       modules: matrix.getModuleCount(),
       correction: { level: LEVEL },

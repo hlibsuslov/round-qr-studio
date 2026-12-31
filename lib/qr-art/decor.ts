@@ -1,14 +1,14 @@
 import { SHAPE_SIZE, type ShapeType } from '../qr-shape.ts';
 import {
-  DOODLES,
   ICONS,
-  MINIS,
   parse,
   rng,
   SMALL,
-  type Look,
+  type DoodleLook,
 } from '../../vendor/doodle-qr/render.js';
 import type { ArtFrame } from './frame.ts';
+import { doodleSet } from './themes/index.ts';
+import type { ThemeId } from './themes/names.ts';
 import type { ArtStyle, DecorLevel, Point, Stroke } from './types.ts';
 
 // Fills a silhouette around the protected square with drawings from the same library, in the
@@ -38,10 +38,13 @@ interface Item {
   readonly tilt: number;
 }
 
-const fromLooks = (library: [string, Look[]][]): Item[] =>
+const fromLooks = (
+  library: [string, DoodleLook[]][],
+  rings: readonly string[],
+): Item[] =>
   library.flatMap(([name, looks]) =>
     looks.flatMap((look) =>
-      look.ink && !RING_LIKE.has(name)
+      look.ink && !RING_LIKE.has(name) && !rings.includes(name)
         ? [
             {
               name,
@@ -80,9 +83,10 @@ interface Library {
   readonly small: Item[];
   readonly specks: Item[];
 }
-const libraries = new Map<ArtStyle, Library>();
-export function decorLibrary(style: ArtStyle): Library {
-  let found = libraries.get(style);
+const libraries = new Map<string, Library>();
+function decorLibrary(style: ArtStyle, theme: ThemeId): Library {
+  const key = style === 'doodle' ? theme : style;
+  let found = libraries.get(key);
   if (!found) {
     const dot = (pen: number): Item => ({
       name: 'dot',
@@ -91,21 +95,24 @@ export function decorLibrary(style: ArtStyle): Library {
       high: 1,
       tilt: 0,
     });
-    found =
-      style === 'doodle'
-        ? {
-            big: fromLooks(
-              Object.entries(DOODLES).map(([name, { looks }]) => [name, looks]),
-            ),
-            small: fromLooks(Object.entries(MINIS)),
-            specks: [dot(0.7), dot(0.9)],
-          }
-        : {
-            big: fromIcons(ICONS),
-            small: fromIcons(SMALL),
-            specks: [dot(1.1)],
-          };
-    libraries.set(style, found);
+    if (style === 'doodle') {
+      const { doodles, minis, rings } = doodleSet(theme);
+      const looks = Object.entries(doodles);
+      found = {
+        big: fromLooks(
+          looks.map(([name, doodle]) => [name, doodle.looks]),
+          rings,
+        ),
+        small: fromLooks(Object.entries(minis), rings),
+        specks: [dot(0.7), dot(0.9)],
+      };
+    } else
+      found = {
+        big: fromIcons(ICONS),
+        small: fromIcons(SMALL),
+        specks: [dot(1.1)],
+      };
+    libraries.set(key, found);
   }
   return found;
 }
@@ -152,6 +159,7 @@ export function decorate(
   frame: ArtFrame,
   seed: number,
   level: DecorLevel,
+  theme: ThemeId = 'original',
 ): readonly Stroke[] {
   if (level === 'none' || shape === 'square') return [];
   const { gap, ...tries } = LEVELS[level];
@@ -202,7 +210,7 @@ export function decorate(
 
   const placed: Stroke[] = [];
   let group = 0;
-  const library = decorLibrary(style);
+  const library = decorLibrary(style, theme);
   for (const kind of ['big', 'small', 'specks'] as const) {
     let deck: Item[] = [];
     for (let t = 0; t < tries[kind]; t++) {

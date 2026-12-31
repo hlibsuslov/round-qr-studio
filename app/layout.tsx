@@ -18,7 +18,8 @@ export const metadata: Metadata = {
     'Create shaped QR codes for links, contacts, email, phone, SMS, Wi-Fi and calendar events.',
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+      { url: '/favicon.ico', sizes: '32x32' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
       { url: '/favicon.png', type: 'image/png', sizes: '192x192' },
     ],
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
         url: '/og.png',
         width: 1200,
         height: 630,
-        alt: 'Round QR Studio — Open source QR code generator',
+        alt: 'Round QR Studio',
       },
     ],
   },

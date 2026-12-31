@@ -50,18 +50,19 @@ export function artAdapter(style: ArtStyle): StyleAdapter {
     },
     async compose(request, signal) {
       const caption = checkCaption(request.caption);
-      const { payload, seed } = request;
+      const { payload, theme, seed } = request;
       const pages = await searchPages(
-        { style, payload, caption, seed },
+        { style, payload, caption, theme, seed },
         SEARCH_MS[style],
         signal,
       );
       return pages.map(({ geometry, seed: own }): ArtComposition =>
         freeze({
-          id: `${style}-${own}-${geometry.size}-${geometry.score}`,
+          id: `${style}-${theme}-${own}-${geometry.size}-${geometry.score}`,
           style,
           payload,
           caption: request.caption,
+          theme,
           seed: own,
           modules: geometry.size,
           correction: correctionOf(geometry),

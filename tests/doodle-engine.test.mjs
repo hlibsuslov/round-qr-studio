@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import * as studio from '../vendor/doodle-qr/index.js';
 import { doodleToSvg, iconsToSvg } from '../vendor/doodle-qr/render.js';
 import { capacity } from '../lib/qr-art/search.ts';
+import { STYLE_BYTES } from '../lib/studio/presets.ts';
 import { compose, LINK } from './helpers/art.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -99,8 +100,8 @@ test('capacity follows the engine, to the byte', () => {
   // Byte mode at level L: version 5 holds 106 bytes. Both ends are checked against fits().
   assert.ok(studio.fits('a'.repeat(doodle), 5));
   assert.ok(!studio.fits('a'.repeat(doodle + 1), 5));
-  assert.equal(doodle, 106);
-  assert.equal(icons, 263);
+  assert.equal(doodle, STYLE_BYTES.doodle);
+  assert.equal(icons, STYLE_BYTES.icons);
   assert.notEqual(studio.versionFor('a'.repeat(icons)), null);
   assert.equal(studio.versionFor('a'.repeat(icons + 1)), null);
   // Two bytes per Cyrillic letter, four per emoji.

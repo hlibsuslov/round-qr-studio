@@ -5,7 +5,7 @@ import {
   useSyncExternalStore,
   type SetStateAction,
 } from 'react';
-import { contrastRatio, ensureContrast, isLighter } from '@/lib/color-contrast';
+import { ensureContrast, isLighter } from '@/lib/color-contrast';
 import type { Remedy } from '@/lib/qr-art/types';
 import {
   INITIAL_FIELDS,
@@ -39,8 +39,8 @@ export function useStudio() {
     [contentType, fields],
   );
   const payload = content.error ? '' : content.payload;
-  const { style, ...look } = design;
-  const centerIcon = useCenterIcon(icon, look.ink, style === 'classic');
+  const { style, ink } = design;
+  const centerIcon = useCenterIcon(icon, ink, style === 'classic');
 
   const [session] = useState(makeSession);
   const snapshot = useSyncExternalStore(
@@ -51,11 +51,12 @@ export function useStudio() {
   useEffect(() => () => session.dispose(), [session]);
   const { data: iconData, pending, error: iconError } = centerIcon;
   useEffect(() => {
-    const { style: current, ...rest } = design;
+    const { style: current, theme, ...rest } = design;
     session.update({
       payload,
       style: current,
       caption,
+      theme,
       look: { ...rest, iconData },
       waiting: pending || !!iconError,
     });
@@ -99,7 +100,6 @@ export function useStudio() {
     setIcon,
     centerIcon,
     snapshot,
-    contrast: contrastRatio(look.ink, look.paper),
     setInk: (ink: string) =>
       setDesign((current) => ({
         ...current,
@@ -118,16 +118,13 @@ export function useStudio() {
         ink: current.paper,
         paper: current.ink,
       })),
-    raiseContrast: () =>
-      setDesign((current) => ({
-        ...current,
-        ink: ensureContrast(current.ink, current.paper),
-      })),
     shuffle: () => session.shuffle(),
     cancel: () => session.cancel(),
     back: () => {
       const composition = session.back();
-      if (composition) setCaption(composition.caption);
+      if (!composition) return;
+      setCaption(composition.caption);
+      if (composition.style === 'doodle') change({ theme: composition.theme });
     },
     remedy: (kind: Remedy) => remedies[kind](),
   };

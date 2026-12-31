@@ -13,30 +13,14 @@ export function ColorPicker({
   automatic?: string;
 }) {
   const isAuto = value === 'auto';
+  const custom = !isAuto && !presets.includes(value);
   return (
-    <div className="color-picker">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-xs font-semibold">{label}</span>
-        <label className="relative flex min-h-9 cursor-pointer items-center gap-2 border-b border-input px-1">
-          <span className="font-mono text-[10px] uppercase text-muted-foreground">
-            {value}
-          </span>
-          {!isAuto && (
-            <span
-              className="size-5 rounded-sm border"
-              style={{ backgroundColor: value }}
-            />
-          )}
-          <input
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            aria-label={`Custom ${label} color`}
-            type="color"
-            value={isAuto ? presets[0] : value}
-            onChange={(event) => onChange(event.target.value)}
-          />
-        </label>
-      </div>
-      <div className="grid grid-cols-6 gap-2">
+    <fieldset className="color-row">
+      <legend className="sr-only">{label}</legend>
+      <span className="option-label" aria-hidden="true">
+        {label}
+      </span>
+      <div className="color-choices">
         {presets.map((preset) => (
           <button
             key={preset}
@@ -45,22 +29,34 @@ export function ColorPicker({
             aria-pressed={value === preset}
             onClick={() => onChange(preset)}
             className="color-swatch"
-            style={{ backgroundColor: preset }}
-          />
+          >
+            <span style={{ backgroundColor: preset }} />
+          </button>
         ))}
         {automatic && (
           <button
             type="button"
-            className="color-swatch text-[11px] font-medium"
+            className="color-swatch"
             aria-label={`${label}: ${automatic}`}
             title={automatic}
             aria-pressed={isAuto}
             onClick={() => onChange('auto')}
           >
-            Auto
+            <span className="text-[9px] font-semibold">Auto</span>
           </button>
         )}
+        <label className="color-swatch" data-custom={custom} title="Any color">
+          <span className="custom-color">
+            <span style={{ backgroundColor: custom ? value : undefined }} />
+          </span>
+          <input
+            aria-label={`Custom ${label} color`}
+            type="color"
+            value={isAuto ? presets[0] : value}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </label>
       </div>
-    </div>
+    </fieldset>
   );
 }

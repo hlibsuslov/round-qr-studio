@@ -21,9 +21,18 @@ export const LOOK = {
 /** A count of steps instead of a time limit: the same seed gives the same page on every machine. */
 const STEPS = { doodle: 24, icons: 3 };
 
-export async function compose(style, seed, { payload = LINK, caption = '' }) {
+export async function compose(
+  style,
+  seed,
+  {
+    payload = LINK,
+    caption = '',
+    theme = 'original',
+    steps = STEPS[style],
+  } = {},
+) {
   const pages = await search(
-    { style, payload, caption, seed, budget: { steps: STEPS[style] } },
+    { style, payload, caption, theme, seed, budget: { steps } },
     () => true,
   );
   return pages.map(({ geometry, seed: own }) => ({
@@ -31,6 +40,7 @@ export async function compose(style, seed, { payload = LINK, caption = '' }) {
     style,
     payload,
     caption,
+    theme,
     seed: own,
     modules: geometry.size,
     correction: correctionOf(geometry),

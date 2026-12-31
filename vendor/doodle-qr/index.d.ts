@@ -1,4 +1,5 @@
 import type { ArtGeometry } from './art';
+import type { DoodleLook, Flourish } from './render';
 
 /** A Doodle page that is still being improved. Opaque outside the engine. */
 export interface DoodleDraft {
@@ -14,11 +15,23 @@ export interface Random {
   shuffle<T>(list: readonly T[]): T[];
 }
 
+/** Doodles prepared for the solver. Opaque outside the engine. */
+export interface Library {
+  readonly doodles: unknown;
+}
+export function libraryOf(theme: {
+  doodles: Record<string, { say?: string; looks: DoodleLook[] }>;
+  minis: Record<string, DoodleLook[]>;
+  flourishes?: readonly Flourish[];
+}): Library;
+
 export function begin(options: {
   text: string;
   message: string;
   version: number;
   seed: number;
+  /** Another set of doodles instead of the original one. */
+  library?: Library;
 }): DoodleDraft | null;
 export function improve(draft: DoodleDraft, heat?: number): void;
 export function finish(draft: DoodleDraft): ArtGeometry;

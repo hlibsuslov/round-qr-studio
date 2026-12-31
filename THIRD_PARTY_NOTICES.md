@@ -36,6 +36,7 @@ Not used: the page, name, logo, analytics, sharing and deployment files of Doodl
 | [Iconify for React](https://github.com/iconify/iconify)                | MIT         | Center icon picker                            |
 | [Lucide](https://lucide.dev)                                           | ISC         | Interface icons                               |
 | React, Vinext, Base UI, Floating UI, clsx, tailwind-merge              | MIT         | Interface                                     |
+| [shadcn/ui](https://github.com/shadcn-ui/ui)                           | MIT         | Components in `components/ui`, adapted        |
 | class-variance-authority                                               | Apache-2.0  | Interface                                     |
 | [Geist and Geist Mono](https://github.com/vercel/geist-font)           | SIL OFL 1.1 | Interface typefaces                           |
 

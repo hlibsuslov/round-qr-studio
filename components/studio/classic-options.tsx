@@ -1,5 +1,4 @@
 import { X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import type { EyeStyle } from '@/lib/qr-art/types';
 import type { DotStyle } from '@/lib/qr-shape';
 import { IconPicker } from './icon-picker';
@@ -33,12 +32,7 @@ function ModuleSample({ style }: { style: DotStyle }) {
     [1, 3],
   ];
   return (
-    <svg
-      viewBox="0 0 46 46"
-      className="size-11"
-      fill="currentColor"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 46 46" fill="currentColor" aria-hidden="true">
       {cells.map(([x, y]) => {
         const key = `${x}-${y}`;
         if (style === 'dots')
@@ -91,38 +85,39 @@ export function ClassicOptions({
 }) {
   return (
     <>
-      <fieldset>
-        <legend className="option-label">Modules</legend>
-        <div className="grid grid-cols-6 gap-2">
-          {DOT_STYLES.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => onDotStyle(value)}
-              aria-pressed={dotStyle === value}
-              aria-label={label}
-              title={label}
-              className="module-choice visual-choice"
-            >
-              <ModuleSample style={value} />
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="flex justify-between">
         <fieldset>
-          <legend className="option-label">Finder style</legend>
-          <div className="grid grid-cols-3 gap-2">
+          <legend className="sr-only">Modules</legend>
+          <div className="choices">
+            {DOT_STYLES.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => onDotStyle(value)}
+                aria-pressed={dotStyle === value}
+                aria-label={label}
+                title={label}
+                className="module-choice choice"
+              >
+                <ModuleSample style={value} />
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="sr-only">Finder style</legend>
+          <div className="choices">
             {EYE_STYLES.map(({ value, label, radius }) => (
               <button
                 key={value}
                 type="button"
-                className="finder-choice visual-choice"
+                className="module-choice choice"
                 aria-pressed={eyeStyle === value}
-                aria-label={label + ' finder'}
+                aria-label={`${label} finder`}
+                title={`${label} finder`}
                 onClick={() => onEyeStyle(value)}
               >
-                <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true">
+                <svg viewBox="0 0 32 32" aria-hidden="true">
                   <rect
                     x="4"
                     y="4"
@@ -142,37 +137,36 @@ export function ClassicOptions({
                     fill="currentColor"
                   />
                 </svg>
-                <span>{label}</span>
               </button>
             ))}
           </div>
         </fieldset>
-        <div>
-          <span className="option-label">Center icon</span>
-          <div className="flex gap-2">
-            <IconPicker selected={icon} onSelect={onIcon} />
-            {icon && (
-              <Button
-                variant="outline"
-                size="icon-lg"
-                className="h-[72px] w-11 rounded-sm"
-                aria-label="Remove center icon"
-                onClick={() => onIcon('')}
-              >
-                <X />
-              </Button>
-            )}
-          </div>
-          {iconError && (
-            <output className="mt-2 block text-xs text-destructive">
-              {iconError}{' '}
-              <button type="button" className="underline" onClick={onRetryIcon}>
-                Retry
-              </button>
-            </output>
+      </div>
+      <div className="setting-row">
+        <span>Center icon</span>
+        <div className="flex min-w-0">
+          <IconPicker selected={icon} onSelect={onIcon} />
+          {icon && (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Remove center icon"
+              title="Remove"
+              onClick={() => onIcon('')}
+            >
+              <X aria-hidden="true" />
+            </button>
           )}
         </div>
       </div>
+      {iconError && (
+        <output className="field-hint" data-bad="true">
+          {iconError}{' '}
+          <button type="button" className="underline" onClick={onRetryIcon}>
+            Retry
+          </button>
+        </output>
+      )}
     </>
   );
 }

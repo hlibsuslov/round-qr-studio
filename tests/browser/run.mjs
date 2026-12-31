@@ -129,7 +129,7 @@ async function control(browser, name, prepare) {
   const { page, button } = studio;
   await studio.link.fill(LINK);
   await studio.style('Doodle');
-  await page.getByPlaceholder('hello').fill('hello');
+  await page.getByPlaceholder('Caption').fill('hello');
   await studio.shape('Circle');
   await studio.verified();
   const pictures = [await studio.picture()];
@@ -182,7 +182,7 @@ async function control(browser, name, prepare) {
 }
 
 const setInk = async (studio, color) => {
-  await studio.section('Appearance');
+  await studio.section('Color');
   await studio.button(`Ink: ${color}`).click();
 };
 
@@ -548,7 +548,7 @@ const SCENARIOS = {
     await studio.save('PNG', 'center-icon');
     await studio.shape('Square');
     await studio.style('Doodle');
-    await page.getByPlaceholder('hello').fill(mark('Cap'));
+    await page.getByPlaceholder('Caption').fill(mark('Cap'));
     await studio.verified();
     await studio.save('PNG', 'privacy');
     await studio.type('Wi-Fi');
@@ -640,7 +640,7 @@ const SCENARIOS = {
       await studio.shape('Hexagon');
       await studio.verified();
       problems.push(...(await measure('shape')));
-      await studio.section('Appearance');
+      await studio.section('Color');
       problems.push(...(await measure('appearance')));
       await studio.shot(`appearance-${width}`);
       if (width < 1000) {

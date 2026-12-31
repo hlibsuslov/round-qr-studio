@@ -14,12 +14,40 @@ export function iconSteps(art: { strokes: readonly Stroke[] }): {
 }[];
 export const FILLS: Record<string, string>;
 
-export interface Look {
+/** What a dark module inside a soft zone turns into. */
+export type Mark =
+  | 'spot'
+  | 'apple'
+  | 'bauble'
+  | 'chip'
+  | 'bubble'
+  | 'seed'
+  | 'drop'
+  | 'dash'
+  | 'sprinkle'
+  | 'scale'
+  | 'curl'
+  | 'cross'
+  | 'spine'
+  | 'wave'
+  | 'steam'
+  | 'puff'
+  | 'beam'
+  | 'flame'
+  | 'tick'
+  | 'ray';
+export type Flourish = 'heart' | 'flower' | 'star';
+/** One way to draw a doodle. The path format is described in upstream/engine/ink.js. */
+export interface DoodleLook {
   ink?: string;
+  /** Mark, region, and for marks that point somewhere: their focus and a hole around it. */
+  soft?: [mark: Mark, region: string, focus?: string, hole?: number][];
   size: [number, number];
+  /** Works in any direction, like an arrow. */
+  turns?: boolean;
 }
-export const DOODLES: Record<string, { looks: Look[] }>;
-export const MINIS: Record<string, Look[]>;
+export const DOODLES: Record<string, { say?: string; looks: DoodleLook[] }>;
+export const MINIS: Record<string, DoodleLook[]>;
 export const ICONS: Record<string, string>;
 export const SMALL: Record<string, string>;
 

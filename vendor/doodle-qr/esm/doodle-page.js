@@ -43,8 +43,13 @@ const pool = (library, looks) =>
       taste: FAVOURITE[name] ?? 0,
     })),
   );
-const BIG = pool(DOODLES, (d) => d.looks);
-const SMALL = pool(MINIS, (looks) => looks);
+const libraryOf = ({ doodles, minis, flourishes }) => ({
+  doodles,
+  flourishes,
+  big: pool(doodles, (d) => d.looks),
+  small: pool(minis, (looks) => looks),
+});
+const ORIGINAL = libraryOf({ doodles: DOODLES, minis: MINIS });
 
 let rays; // built once
 /** Turns the alignment square into a sun. Returns how well the modules around it suit that. */
@@ -77,7 +82,7 @@ const BLANK_SPOT = 1.55; // a spot this far from any line looks empty
 /** What is still on offer: big doodles appear once, small ones twice at most and rather not twice. */
 function onOffer(page, list) {
   const seen = new Map();
-  const most = list === SMALL ? 2 : 1;
+  const most = list === page.library.small ? 2 : 1;
   for (const { kind, name } of page.drawings) if (kind === 'art') seen.set(name, (seen.get(name) ?? 0) + 1);
   return list
     .filter(({ name }) => (seen.get(name) ?? 0) < most)
@@ -89,12 +94,12 @@ function speak(page, spot, r) {
   if (page.drawings.some((d) => d.says)) return false;
   const near = page.drawings.filter(
     (d) =>
-      DOODLES[d.name]?.say &&
+      page.library.doodles[d.name]?.say &&
       Math.hypot(d.X / Q + d.s.b.w / 2 - spot.x, d.Y / Q + d.s.b.h / 2 - spot.y) < 4 + d.s.b.h / 2,
   );
   if (!near.length) return false;
   const says = r.pick(near).name;
-  const word = DOODLES[says].say;
+  const word = page.library.doodles[says].say;
   const m = measure(word);
   const s = r.pick([0.75, 0.85, 0.95]);
   const half = (m.w * s) / 2 + 1.5;
@@ -130,7 +135,7 @@ function sprinkle(page, spot, r) {
       if (page.mayBeDark(x, y) && page.roomAt(x + 0.5, y + 0.5) > 1.3 && (!at || far < at.far)) at = { x, y, far };
     }
   if (!at) return null;
-  const name = r.pick(FLOURISHES);
+  const name = r.pick(page.library.flourishes ?? FLOURISHES);
   const [ink, pen] = SPECKS[name];
   if (!specks.has(name)) {
     const s = pose({ ink }, 1, 1, 0, false, true);
@@ -147,10 +152,10 @@ function fillUp(page, r, looks, veto) {
     const spot = widest(page, skip, r);
     if (!spot) break;
     if (!veto && spot.room < 3.2 && r.next() < 0.3 && speak(page, spot, r)) continue;
-    const big = spot.room > 2.2 && fillSpot(page, onOffer(page, BIG), [spot.x, spot.y], r, { looks, veto });
+    const big = spot.room > 2.2 && fillSpot(page, onOffer(page, page.library.big), [spot.x, spot.y], r, { looks, veto });
     const small =
       (!big || spot.room < 2.8) &&
-      fillSpot(page, onOffer(page, SMALL), [spot.x, spot.y], r, { looks: looks / 2, veto, floor: veto ? 0 : -1 });
+      fillSpot(page, onOffer(page, page.library.small), [spot.x, spot.y], r, { looks: looks / 2, veto, floor: veto ? 0 : -1 });
     const waves = page.drawings.filter((d) => d.kind === 'wave').length;
     const wave = waves < 4 && (veto || (spot.room < 2.6 && r.next() < 0.5)) && waveAt(page, [spot.x, spot.y], r);
     const best = [big, small, wave && !veto?.(wave) && wave].reduce(
@@ -235,7 +240,7 @@ function judge(draft, matrix) {
  * A first complete page, or null if the words do not fit. The words matter most: a few masks
  * and layouts are tried and the one that suits the words best is kept.
  */
-function begin({ text, message, seed, version }) {
+function begin({ text, message, seed, version, library = ORIGINAL }) {
   const r = rng(seed);
   const n = 17 + 4 * version;
   const solid = (x, y) => inFinder(x, y, n) || inRing(x, y, n);
@@ -244,6 +249,7 @@ function begin({ text, message, seed, version }) {
     const mask = Math.floor(r.next() * 8);
     const { known } = settled(text, version, mask);
     const page = makePage(n, known, solid);
+    page.library = library;
     const sun = placeSun(page);
     const words = placeWords(page, message, r);
     if (!words) continue;
@@ -437,7 +443,7 @@ function details({ page, r, solid }, { matrix, goal }, strokes) {
     const group = LONERS + flourishes.length;
     for (let k = 0; k < long; k++) loose.splice(at(x + dx * k, y + dy * k), 1);
     if (long === 1) {
-      flourishes.push(...stamp(SPECKS[r.pick(FLOURISHES)], [x, y], r.between(-0.2, 0.2), group));
+      flourishes.push(...stamp(SPECKS[r.pick(page.library.flourishes ?? FLOURISHES)], [x, y], r.between(-0.2, 0.2), group));
       continue;
     }
     const knots = [[-0.35, 0.12]];
@@ -493,4 +499,4 @@ function finish(draft) {
   };
 }
 
-export { begin, improve, finish };
+export { begin, improve, finish, libraryOf };

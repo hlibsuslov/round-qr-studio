@@ -1,5 +1,6 @@
 import type { ArtGeometry } from '../../vendor/doodle-qr/art';
 import type { DotStyle, ShapeType } from '../qr-shape.ts';
+import type { ThemeId } from './themes/names.ts';
 
 export type { ArtGeometry, Point, Stroke } from '../../vendor/doodle-qr/art';
 
@@ -13,6 +14,8 @@ export interface ComposeRequest {
   readonly payload: string;
   /** Lettering a person sees in the drawing. Never part of the payload. */
   readonly caption: string;
+  /** Doodle only: which set of drawings to use. */
+  readonly theme: ThemeId;
   readonly seed: number;
 }
 
