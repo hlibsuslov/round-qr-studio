@@ -18,7 +18,11 @@ Thanks for helping improve Round QR Studio.
 ## QR-specific guardrails
 
 - Do not warp, crop, or cover the encoded QR matrix.
-- Keep high error correction and the protected quiet zone intact.
+- Keep high error correction in Classic, and the protected quiet zone in every style.
+- Doodle and Icons stay at level L with the solver's own limits. Never allow more damage for a prettier drawing.
+- Do not edit `vendor/doodle-qr/esm`; change `scripts/sync-doodle-qr.mjs` and run it.
+- "Scan verified" may only follow a successful check of the picture on show.
+- Never put content, captions or file names made of them into requests, logs or storage.
 - Treat silhouette particles as decoration outside the QR core.
 - Verify layout changes at desktop and mobile breakpoints.
 - Keep PNG and SVG exports visually consistent with the preview.

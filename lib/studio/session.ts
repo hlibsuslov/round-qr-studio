@@ -56,8 +56,10 @@ export interface SessionTools {
 }
 
 const TIMING = {
-  /** Pause in typing before work starts. */
-  typing: 350,
+  /** Pause in typing before Classic is drawn, which is quick. */
+  typing: 250,
+  /** Pause in typing before a search, which keeps every core busy. */
+  composing: 350,
   /** A changed look is shown almost at once; the pause only gathers slider drags. */
   looking: 40,
   /** All rounds of one search together. */
@@ -155,7 +157,11 @@ export class StudioSession {
     if (input.waiting) return;
     this.timer = setTimeout(
       () => void this.run(false),
-      typed ? this.timing.typing : this.timing.looking,
+      !typed
+        ? this.timing.looking
+        : input.style === 'classic'
+          ? this.timing.typing
+          : this.timing.composing,
     );
   }
 

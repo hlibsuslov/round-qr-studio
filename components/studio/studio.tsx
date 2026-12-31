@@ -82,6 +82,14 @@ export function Studio() {
               </div>
             ))}
           </div>
+          <a
+            href="/third-party-notices.txt"
+            target="_blank"
+            rel="noreferrer"
+            className="notices-link"
+          >
+            Open-source notices
+          </a>
         </div>
         <PreviewPanel studio={studio} />
       </section>
