@@ -72,7 +72,7 @@
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "vinext": "1.4.2",
-    "vite": "8.3.5",
+    "vite": "8.4.6",
     "zxing-wasm": "3.1.9"
   },
   "type": "module",
