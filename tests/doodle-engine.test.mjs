@@ -14,11 +14,12 @@ const engine = (file) =>
   original(`../vendor/doodle-qr/upstream/engine/${file}`);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-test('the generated modules match the vendored upstream files', () => {
-  execFileSync(process.execPath, ['scripts/sync-doodle-qr.mjs', '--check'], {
-    cwd: root,
-    stdio: 'pipe',
-  });
+test('generated modules and licence notices are up to date', () => {
+  for (const script of ['sync-doodle-qr.mjs', 'build-notices.mjs'])
+    execFileSync(process.execPath, [`scripts/${script}`, '--check'], {
+      cwd: root,
+      stdio: 'pipe',
+    });
 });
 
 // Plain text is not touched by the patch for exact links, so the results must be identical.

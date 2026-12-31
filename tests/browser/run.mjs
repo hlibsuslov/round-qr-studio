@@ -210,6 +210,18 @@ const withIconify = (page) =>
     ),
   );
 
+/** Saves the video and reads its last frame. */
+async function saveFilm(studio, name) {
+  const video = studio.page.locator('.format-choice button').nth(2);
+  const file = await studio.save((await video.innerText()).trim(), name);
+  const frame = path.join(out, `${name}-last-frame.png`);
+  const lastFrame = '-y -loglevel error -sseof -0.2 -i'.split(' ');
+  const once = '-frames:v 1 -update 1'.split(' ');
+  execFileSync('ffmpeg', [...lastFrame, file.path, ...once, frame]);
+  assert.deepEqual(await decodeAll(readFileSync(frame)), [LINK]);
+  console.log(`     ${file.name}, ${readFileSync(file.path).length} bytes`);
+}
+
 /** Every content type, with the exact text a scanner must return. */
 const CONTENT = [
   ['Link', { url: LINK }, LINK],
@@ -406,14 +418,21 @@ const SCENARIOS = {
     await studio.shot('replay');
     await button('Replay').waitFor({ timeout: 15_000 });
     assert.equal(await studio.picture(), before);
-    const video = page.locator('.format-choice button').nth(2);
-    const file = await studio.save((await video.innerText()).trim(), 'film');
-    const frame = path.join(out, 'last-frame.png');
-    const lastFrame = '-y -loglevel error -sseof -0.2 -i'.split(' ');
-    const once = '-frames:v 1 -update 1'.split(' ');
-    execFileSync('ffmpeg', [...lastFrame, file.path, ...once, frame]);
-    assert.deepEqual(await decodeAll(readFileSync(frame)), [LINK]);
-    console.log(`     ${file.name}, ${readFileSync(file.path).length} bytes`);
+    await saveFilm(studio, 'film');
+    assert.deepEqual(studio.errors, []);
+  },
+
+  /** Without WebCodecs the video is recorded in real time. */
+  async 'film-recorder'(browser) {
+    const studio = await openStudio(browser, {}, (page) =>
+      page.addInitScript(() => {
+        delete globalThis.VideoEncoder;
+      }),
+    );
+    await studio.link.fill(LINK);
+    await studio.style('Icons');
+    await studio.verified();
+    await saveFilm(studio, 'recorder');
     assert.deepEqual(studio.errors, []);
   },
 
@@ -436,6 +455,52 @@ const SCENARIOS = {
     await studio.button('Replay').waitFor({ timeout: 15_000 });
     const draws = await studio.page.evaluate(() => globalThis.shown);
     assert.ok(draws > 0 && draws <= 14, `${draws} draws`);
+  },
+
+  /** Object URLs are given back, and workers are few and go home when idle. */
+  async resources(browser) {
+    const studio = await openStudio(browser, {}, (page) =>
+      page.addInitScript(() => {
+        const count = (globalThis.count = { urls: 0, workers: 0, most: 0 });
+        const { createObjectURL, revokeObjectURL } = URL;
+        URL.createObjectURL = (blob) => {
+          count.urls++;
+          return createObjectURL.call(URL, blob);
+        };
+        URL.revokeObjectURL = (url) => {
+          count.urls--;
+          revokeObjectURL.call(URL, url);
+        };
+        globalThis.Worker = class extends Worker {
+          constructor(...args) {
+            super(...args);
+            count.workers++;
+            count.most = Math.max(count.most, count.workers);
+          }
+          terminate() {
+            count.workers--;
+            super.terminate();
+          }
+        };
+        // A minute without work passes in two seconds.
+        const later = globalThis.setTimeout;
+        globalThis.setTimeout = (run, ms, ...rest) =>
+          later(run, ms === 60_000 ? 2000 : ms, ...rest);
+      }),
+    );
+    await studio.link.fill(LINK);
+    await studio.style('Doodle');
+    await studio.verified();
+    await studio.change(() => studio.button('Shuffle').click());
+    await studio.save('PNG', 'resources');
+    await studio.save('SVG', 'resources');
+    await studio.page.waitForTimeout(3500);
+    const count = await studio.page.evaluate(() => globalThis.count);
+    assert.equal(count.urls, 0);
+    assert.equal(count.workers, 0);
+    assert.ok(count.most > 0 && count.most <= 5, `${count.most} workers`);
+    // And they come back.
+    await studio.change(() => studio.button('Shuffle').click());
   },
 
   /** Without workers the page does the work itself. */

@@ -10,7 +10,7 @@ function setup({ passes = () => true, patience = 5000 } = {}) {
   let seed = 0;
   let renders = 0;
   const session = new StudioSession({
-    timing: { typing: 5, looking: 1, patience },
+    timing: { typing: 5, composing: 5, looking: 1, patience },
     nextSeed: () => ++seed,
     verify: async (rendered) => ({ ok: passes(rendered) }),
     loadAdapter: async (style) => ({
